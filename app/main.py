@@ -7,6 +7,7 @@ if sys.platform == "win32":
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
 
 from app.api.bookings import router as booking_router
 from app.api.cargos import router as cargo_router
@@ -14,11 +15,14 @@ from app.api.documents import router as document_router
 from app.auth.routes import router as auth_router
 from app.auth.security import get_optional_current_user
 from app.config import settings
+from app.database import get_db
 from app.models import User
 from app.pages.admin import router as admin_page_router
 from app.pages.cargos import router as cargo_page_router
+from app.pages.dashboard import render_driver_dashboard
 from app.pages.documents import router as document_page_router
 from app.pages.shipper import router as shipper_page_router
+from app.pages.shipper_dashboard import render_shipper_dashboard
 from app.services.errors import DomainError
 
 app = FastAPI(title="Smart Freight API")
@@ -78,7 +82,18 @@ def health():
 def dashboard(
     request: Request,
     current_user: User | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
 ):
+    # Dashboard v2 (SPEC-dashboard-v2 D6): the driver gets the app shell with the
+    # wallet, live counts and current trip; every other role keeps the v1 page.
+    if current_user is not None and current_user.role.value == "driver":
+        return render_driver_dashboard(request, current_user, db)
+
+    # Shipper dashboard v2 (SPEC-shipper-dashboard D13): sidebar shell; every other
+    # role and anonymous keep the v1 page.
+    if current_user is not None and current_user.role.value == "shipper":
+        return render_shipper_dashboard(request, current_user, db)
+
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",

@@ -1,0 +1,53 @@
+<section data-stats-row class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <article data-stat="wallet" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <span class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#fbbf24]/15 text-[#0a192f]" aria-hidden="true">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
+        <path d="M3 9h18"></path>
+        <path d="M16 13h2"></path>
+      </svg>
+    </span>
+    <p data-stat-value="wallet" class="break-words text-lg font-bold leading-6 text-[#0a192f]">{{ stats.wallet }}</p>
+    <p class="mt-1 text-xs leading-5 text-slate-500">موجودی کیف پول</p>
+  </article>
+
+  <article data-stat="in_transit" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <span class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#fbbf24]/15 text-[#0a192f]" aria-hidden="true">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 16V6a1 1 0 0 1 1-1h9v11"></path>
+        <path d="M13 9h4l4 4v3h-8"></path>
+        <circle cx="7" cy="17" r="2"></circle>
+        <circle cx="17" cy="17" r="2"></circle>
+      </svg>
+    </span>
+    <p data-stat-value="in_transit" class="text-lg font-bold leading-6 text-[#0a192f]">{{ stats.in_transit }}</p>
+    <p class="mt-1 text-xs leading-5 text-slate-500">بارهای در حال حمل</p>
+  </article>
+
+  <article data-stat="delivered" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <span class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#fbbf24]/15 text-[#0a192f]" aria-hidden="true">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 12 2 2 4-4"></path>
+        <circle cx="12" cy="12" r="9"></circle>
+      </svg>
+    </span>
+    <p data-stat-value="delivered" class="text-lg font-bold leading-6 text-[#0a192f]">{{ stats.delivered }}</p>
+    <p class="mt-1 text-xs leading-5 text-slate-500">بارهای تحویل شده</p>
+  </article>
+
+  <article data-stat="total" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <span class="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#fbbf24]/15 text-[#0a192f]" aria-hidden="true">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7Z"></path>
+        <path d="m3 8.5 9 5 9-5"></path>
+        <path d="M12 13.5V21"></path>
+      </svg>
+    </span>
+    <p data-stat-value="total" class="text-lg font-bold leading-6 text-[#0a192f]">{{ stats.total }}</p>
+    <p class="mt-1 text-xs leading-5 text-slate-500">کل بارهای ثبت شده</p>
+  </article>
+</section>

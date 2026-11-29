@@ -233,6 +233,39 @@ def make_cargo(shipper: User | None = None, **overrides) -> Cargo:
         db.close()
 
 
+def make_booking(
+    driver: User,
+    cargo: Cargo | None = None,
+    *,
+    status: str = "confirmed",
+    created_at: datetime | None = None,
+) -> "Booking":
+    """Insert a booking row for a driver (dashboard v2 counts and trip card)."""
+
+    from app.models import Booking
+
+    cargo = cargo or make_cargo()
+    values = {
+        "time_slot_id": None,
+        "driver_id": driver.id,
+        "cargo_id": cargo.id,
+        "status": status,
+    }
+    if created_at is not None:
+        values["created_at"] = created_at
+
+    db = SessionLocal()
+    try:
+        booking = Booking(**values)
+        db.add(booking)
+        db.commit()
+        db.refresh(booking)
+        db.expunge(booking)
+        return booking
+    finally:
+        db.close()
+
+
 def make_document(
     driver: User,
     doc_type: str = "license",

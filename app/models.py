@@ -6,12 +6,14 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     String,
     UniqueConstraint,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
+from decimal import Decimal
 import enum
 from app.database import Base
 
@@ -32,6 +34,11 @@ class User(Base):
         Index("ix_users_national_id", "national_id", unique=True),
         Index("ix_users_license_number", "license_number", unique=True),
         Index("ix_users_plate_number", "plate_number", unique=False),
+        # Dashboard v2 (ADR 008): whole Toman, never negative.
+        CheckConstraint(
+            "wallet_balance >= 0",
+            name="ck_users_wallet_balance_non_negative",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -47,6 +54,11 @@ class User(Base):
     truck_type: Mapped[str] = mapped_column(String(20), nullable=True)
     plate_number: Mapped[str] = mapped_column(String(20), nullable=True)
     cargo_type_preference: Mapped[str] = mapped_column(String(20), nullable=True)
+    # ADR 008: authoritative balance in whole Toman, displayed by the driver
+    # dashboard; no ledger exists yet, so nothing writes it from the app.
+    wallet_balance: Mapped[Decimal] = mapped_column(
+        Numeric(14, 0), nullable=False, default=0, server_default="0"
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -80,6 +92,12 @@ class Cargo(Base):
     destination: Mapped[str] = mapped_column(String(200))
     price: Mapped[float] = mapped_column(Float)
     status: Mapped[str] = mapped_column(String(50), default="available")
+    __table_args__ = (
+        # Dashboard v2 counts available cargos on every load (ADR 008).
+        Index("ix_cargos_status", "status"),
+        # Shipper dashboard v2 scopes every count to one shipper (ADR 009).
+        Index("ix_cargos_shipper_status", "shipper_id", "status"),
+    )
 
 
 class Booking(Base):
@@ -99,6 +117,8 @@ class Booking(Base):
     status: Mapped[str] = mapped_column(String(50), default="confirmed")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     __table_args__ = (
+        # Dashboard v2 filters by driver + status for counts and the trip card.
+        Index("ix_bookings_driver_status", "driver_id", "status"),
         UniqueConstraint("time_slot_id", "driver_id", name="uq_slot_driver"),
         # Database backstop for "at most one confirmed booking per cargo" (ADR 005).
         Index(

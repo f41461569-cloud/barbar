@@ -447,5 +447,10 @@ def test_dashboard_role_identity(role, admin_code):
         assert phone not in body, role
         # Fleet: carrier and admin see it; driver and shipper never do.
         assert (FLEET_TITLE in body) is (role in FLEET_ROLES), role
+        # Driver is dashboard v2 (SPEC-dashboard-v2 D6); shipper is dashboard v2 with a
+        # sidebar (SPEC-shipper-dashboard D13); carrier/admin keep v1.
+        assert ("data-wallet-card" in body) is (role == "driver"), role
+        assert ("data-stats-row" in body) is (role in ("driver", "shipper")), role
+        assert ("data-sidebar" in body) is (role == "shipper"), role
     finally:
         _cleanup(phone, usernames=(username,) if username else ())

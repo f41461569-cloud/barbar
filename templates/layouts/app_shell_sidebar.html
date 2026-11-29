@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <title>{% block title %}باربر هوشمند{% endblock %}</title>
+  {% include "layouts/_head.html" %}
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-[#f3f4f6] font-vazir text-slate-900 antialiased" data-app-shell>
+  <div class="lg:flex lg:min-h-screen" data-shell-grid>
+    {% block sidebar %}{% endblock %}
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      {% block app_header %}{% endblock %}
+
+      <main class="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-5 lg:px-6">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

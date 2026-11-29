@@ -510,14 +510,21 @@ def test_dashboard_cargo_link_and_quick_links(upload_dir):
     body = client_for(driver).get("/dashboard").text
     assert 'href="/cargos"' in body
     assert 'data-future-route="/cargos"' not in body
-    assert 'data-future-route="/time-slots"' in body
-    assert 'data-future-route="/bol"' in body
-    assert 'data-quick-link="driver-documents"' in body
+    # Driver dashboard v2 (SPEC-dashboard-v2 D8/D9): the CTA and the quick-services
+    # grid replace the v1 time-slot/BoL cards and the quick-link row for drivers.
+    assert 'data-cta="view-cargos"' in body
+    assert 'data-quick-service="documents"' in body
+    assert 'data-quick-link="driver-documents"' not in body
     assert 'href="/driver/documents"' in body
 
+    # Shipper dashboard v2 (SPEC-shipper-dashboard D11): the sidebar carries the two
+    # real shipper destinations; the v1 quick-link row is gone for shippers.
     shipper_body = client_for(make_user("shipper")).get("/dashboard").text
-    assert 'data-quick-link="shipper-cargos"' in shipper_body
-    assert 'data-quick-link="shipper-cargo-new"' in shipper_body
+    assert 'data-quick-link="shipper-cargos"' not in shipper_body
+    assert 'data-nav-key="list"' in shipper_body
+    assert 'href="/shipper/cargos"' in shipper_body
+    assert 'data-nav-key="new"' in shipper_body
+    assert 'href="/shipper/cargos/new"' in shipper_body
 
     admin_body = client_for(make_user("admin")).get("/dashboard").text
     assert 'data-quick-link="admin-documents"' in admin_body

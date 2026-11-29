@@ -1,0 +1,73 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}داشبورد صاحب کالا — باربر هوشمند{% endblock %}
+
+{% block sidebar %}{% include "shipper/_sidebar.html" %}{% endblock %}
+
+{% block app_header %}
+<header data-shipper-header class="bg-[#0a192f] text-white">
+  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-6">
+    <div class="flex items-center gap-4">
+      <svg class="hidden h-16 w-auto shrink-0 sm:block" viewBox="0 0 120 56" fill="none"
+           aria-hidden="true" focusable="false">
+        <path d="M4 14a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26H4V14Z" fill="#fbbf24"></path>
+        <path d="M56 22h20l16 12v6H56V22Z" fill="#fbbf24" opacity=".75"></path>
+        <rect x="60" y="26" width="14" height="8" rx="2" fill="#0a192f" opacity=".5"></rect>
+        <circle cx="22" cy="42" r="7" fill="#e2e8f0"></circle>
+        <circle cx="22" cy="42" r="3" fill="#0a192f"></circle>
+        <circle cx="74" cy="42" r="7" fill="#e2e8f0"></circle>
+        <circle cx="74" cy="42" r="3" fill="#0a192f"></circle>
+        <path d="M4 34h52" stroke="#0a192f" stroke-opacity=".35" stroke-width="2"></path>
+      </svg>
+
+      <div class="min-w-0">
+        <h2 class="text-xs text-slate-300">خلاصهٔ بارهای شما</h2>
+        <div class="mt-1 flex items-center gap-3">
+          <span data-avatar aria-hidden="true"
+                class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#fbbf24]/15 text-sm font-bold text-[#fbbf24] ring-2 ring-[#fbbf24]/40">{{ initials }}</span>
+          <div class="min-w-0">
+            <h1 class="truncate text-base font-bold text-white">{{ current_user.name }}</h1>
+            <span data-role-badge
+                  class="mt-1 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+              صاحب کالا / انبار
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="#" data-notification-bell data-future-route="/notifications" aria-label="اعلان‌ها"
+       class="grid h-11 w-11 shrink-0 place-items-center self-start rounded-xl text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none sm:self-auto">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>
+        <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+      </svg>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+{% include "shipper/_stats.html" %}
+
+<a href="/shipper/cargos/new" data-cta="new-cargo"
+   class="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#fbbf24] px-4 text-base font-bold text-[#0a192f] shadow-lg shadow-amber-500/20 transition-colors hover:bg-[#fcd34d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24] focus-visible:ring-offset-2 motion-reduce:transition-none">
+  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 5h16v14H4z"></path>
+    <path d="M12 9v6"></path>
+    <path d="M9 12h6"></path>
+  </svg>
+  ثبت بار جدید
+</a>
+
+<div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
+  <div class="lg:col-span-2">
+    {% include "shipper/_recent_cargos.html" %}
+  </div>
+  {% include "shipper/_status_chart.html" %}
+</div>
+
+{% include "shipper/_income_support.html" %}
+{% endblock %}

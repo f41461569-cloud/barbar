@@ -1,0 +1,52 @@
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+  <article data-income-card class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 class="text-sm font-medium text-slate-500">درآمد کل</h2>
+        <p class="mt-2 break-words text-2xl font-bold text-[#0a192f]">{{ income }}</p>
+      </div>
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fbbf24]/15 text-[#0a192f]" aria-hidden="true">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19V9"></path>
+          <path d="M10 19V5"></path>
+          <path d="M16 19v-7"></path>
+          <path d="M22 19H2"></path>
+        </svg>
+      </span>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-slate-500">
+      رشد درآمد پس از فعال‌شدن پرداخت‌ها نمایش داده می‌شود.
+    </p>
+    <a href="#" data-future-route="/shipper/payments"
+       class="mt-4 inline-flex min-h-11 items-center gap-1 rounded-xl border border-[#fbbf24] px-3 py-2 text-xs font-bold text-[#0a192f] transition-colors hover:bg-[#fbbf24]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24] focus-visible:ring-offset-2 motion-reduce:transition-none">
+      مشاهده پرداخت‌ها
+    </a>
+  </article>
+
+  <article data-support-card class="rounded-2xl bg-[#0a192f] p-5 text-white shadow-sm">
+    <div class="flex items-start gap-3">
+      <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#fbbf24]/15 text-[#fbbf24]" aria-hidden="true">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 13a8 8 0 0 1 16 0"></path>
+          <path d="M4 13v3a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 2Z"></path>
+          <path d="M20 13v3a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 2Z"></path>
+          <path d="M17 18v1a2 2 0 0 1-2 2h-3"></path>
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <h2 class="text-base font-bold text-white">پشتیبانی</h2>
+        <p class="mt-1 text-xs leading-5 text-slate-300">همیشه در کنار شما.</p>
+      </div>
+    </div>
+    <a href="#" data-cta="support" data-future-route="/support"
+       class="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#fbbf24] text-sm font-bold text-[#0a192f] transition-colors hover:bg-[#fcd34d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"></path>
+      </svg>
+      تماس با پشتیبانی
+    </a>
+  </article>
+</div>

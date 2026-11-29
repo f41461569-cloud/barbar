@@ -1,0 +1,23 @@
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            vazir: ['Vazirmatn', 'Tahoma', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  {# FOUC guard only: keeps the light canvas and Vazirmatn until Tailwind compiles. #}
+  <style>html{background:#f3f4f6}body{font-family:'Vazirmatn',Tahoma,Arial,sans-serif;color:#0f172a}</style>

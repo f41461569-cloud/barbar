@@ -1,0 +1,67 @@
+{% set nav_icons = {
+  "home": "M3 10.5 12 3l9 7.5V21H3V10.5Z",
+  "new": "M4 5h16v14H4zM12 9v6M9 12h6",
+  "list": "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  "track": "M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  "drivers": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87",
+  "orders": "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5",
+  "payments": "M3 7h18v10H3zM3 11h18M7 15h3",
+  "support": "M4 13a8 8 0 0 1 16 0M4 13v3a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 2ZM20 13v3a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 2Z",
+  "settings": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"
+} %}
+{% set nav_items = [
+  {"key": "home", "label": "خانه", "href": "/dashboard", "future": None},
+  {"key": "new", "label": "ثبت بار جدید", "href": "/shipper/cargos/new", "future": None},
+  {"key": "list", "label": "بارهای من", "href": "/shipper/cargos", "future": None},
+  {"key": "track", "label": "پیگیری بار", "href": "#", "future": "/shipper/track"},
+  {"key": "drivers", "label": "رانندگان پیشنهادی", "href": "#", "future": "/shipper/suggested-drivers"},
+  {"key": "orders", "label": "سوابق سفارش‌ها", "href": "#", "future": "/shipper/orders"},
+  {"key": "payments", "label": "پرداخت‌ها و فاکتورها", "href": "#", "future": "/shipper/payments"},
+  {"key": "support", "label": "پشتیبانی", "href": "#", "future": "/support"},
+  {"key": "settings", "label": "تنظیمات", "href": "#", "future": "/shipper/settings"}
+] %}
+
+<aside data-sidebar
+       class="bg-[#0a192f] px-3 py-3 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:px-5 lg:py-6">
+  <div data-brand="smart-freight" class="flex items-center gap-2 px-1 pb-3 lg:pb-6">
+    <svg class="h-8 w-8 shrink-0 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 16V6a1 1 0 0 1 1-1h9v11"></path>
+      <path d="M13 9h4l4 4v3h-8"></path>
+      <circle cx="7" cy="17" r="2"></circle>
+      <circle cx="17" cy="17" r="2"></circle>
+    </svg>
+    <span class="text-sm font-bold text-white lg:text-base">باربر هوشمند</span>
+  </div>
+
+  <nav aria-label="ناوبری اصلی"
+       class="flex gap-2 overflow-x-auto pb-2 lg:flex-1 lg:flex-col lg:gap-1 lg:overflow-visible">
+    {% for item in nav_items %}
+    <a data-nav-key="{{ item.key }}" href="{{ item.href }}"
+       {% if item.future %}data-future-route="{{ item.future }}"{% endif %}
+       {% if item.key == "home" %}aria-current="page"{% endif %}
+       class="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none {% if item.key == 'home' %}bg-[#fbbf24] font-bold text-[#0a192f]{% else %}text-slate-300 hover:bg-[#112240] hover:text-white{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="{{ nav_icons[item.key] }}"></path>
+      </svg>
+      <span>{{ item.label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <div class="mt-3 border-t border-white/10 pt-3 lg:mt-6 lg:pt-4">
+    <form method="post" action="/auth/logout">
+      <button type="submit" data-sidebar-logout
+              class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <path d="m16 17 5-5-5-5"></path>
+          <path d="M21 12H9"></path>
+        </svg>
+        خروج
+      </button>
+    </form>
+  </div>
+</aside>

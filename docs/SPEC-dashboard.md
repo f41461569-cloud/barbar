@@ -5,6 +5,12 @@ Approved — 2026-11-24. **D1 = A** (optional cookie resolver), **D2 = A** (`mai
 **Admin also sees the Fleet card**; only driver and shipper are excluded. No new ADR (no data-model or
 API change).
 
+> **Supersession note (2026-11-28):** the **driver** view specified here is replaced by
+> `docs/SPEC-dashboard-v2.md`.
+>
+> **Supersession note (2026-11-29):** the **shipper** view specified here is replaced by
+> `docs/SPEC-shipper-dashboard.md`. The carrier, admin and anonymous views below remain in force.
+
 ## Context
 `GET /dashboard` currently renders a single small glass card with a heading, one welcome line and a
 logout button. It shows no identity, no role and no way to reach the product's features. The rest of

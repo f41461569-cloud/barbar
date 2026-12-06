@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     Enum,
@@ -39,6 +40,9 @@ class User(Base):
             "wallet_balance >= 0",
             name="ck_users_wallet_balance_non_negative",
         ),
+        # Admin dashboard v2 (ADR 011): six-month "new users" series and the
+        # trailing-30-day shipper growth counts are range scans on created_at.
+        Index("ix_users_created_at", "created_at"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -58,6 +62,12 @@ class User(Base):
     # dashboard; no ledger exists yet, so nothing writes it from the app.
     wallet_balance: Mapped[Decimal] = mapped_column(
         Numeric(14, 0), nullable=False, default=0, server_default="0"
+    )
+    # ADR 011: account status for the admin "system status" donut. Additive with a
+    # server default, and no write path yet (there is no user-management screen), so
+    # every existing row stays active; no other feature reads it.
+    is_active: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
@@ -128,6 +138,16 @@ class Booking(Base):
             postgresql_where=text("status = 'confirmed'"),
             sqlite_where=text("status = 'confirmed'"),
         ),
+        # Admin dashboard (ADR 010): bounded weekly range query for the chart.
+        Index("ix_bookings_created_at", "created_at"),
+        # Admin dashboard (ADR 010): delivered EXISTS / delivered-income sum. The
+        # confirmed index above is unique and covers 'confirmed' only.
+        Index(
+            "ix_bookings_cargo_completed",
+            "cargo_id",
+            postgresql_where=text("status = 'completed'"),
+            sqlite_where=text("status = 'completed'"),
+        ),
     )
 
 
@@ -167,4 +187,69 @@ class DriverDocument(Base):
             "status",
             "uploaded_at",
         ),
+    )
+
+
+class SystemLog(Base):
+    """Read-only activity log for the admin dashboard feed (ADR 011).
+
+    No producer is wired in this change: tests insert rows directly and the
+    dashboard shows an empty state in production until a writer exists. The
+    dashboard route itself never writes here.
+    """
+
+    __tablename__ = "system_logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    actor_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    # Machine code (``document.approved``); the page maps it to a Persian label
+    # and falls back to the escaped raw code.
+    action: Mapped[str] = mapped_column(String(50), nullable=False)
+    entity_type: Mapped[str] = mapped_column(String(30), nullable=True)
+    entity_id: Mapped[int] = mapped_column(Integer, nullable=True)
+    message: Mapped[str] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    __table_args__ = (
+        # Latest-five ordering of the activity feed.
+        Index("ix_system_logs_created_at", "created_at"),
+    )
+
+
+class Complaint(Base):
+    """Read-only complaint read model for the admin dashboard (ADR 010).
+
+    No submission, triage or resolution route exists yet; tests insert rows
+    directly and the dashboard shows the empty state until one does.
+    """
+
+    __tablename__ = "complaints"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    cargo_id: Mapped[int] = mapped_column(
+        ForeignKey("cargos.id", ondelete="SET NULL"), nullable=True
+    )
+    subject: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(String(1000), nullable=True)
+    severity: Mapped[str] = mapped_column(
+        String(20), default="medium", server_default="medium"
+    )
+    status: Mapped[str] = mapped_column(
+        String(20), default="open", server_default="open"
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    resolved_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    __table_args__ = (
+        CheckConstraint(
+            "severity IN ('low', 'medium', 'high')",
+            name="ck_complaints_severity",
+        ),
+        CheckConstraint(
+            "status IN ('open', 'in_progress', 'resolved')",
+            name="ck_complaints_status",
+        ),
+        Index("ix_complaints_created_at", "created_at"),
+        Index("ix_complaints_status", "status"),
     )

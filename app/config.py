@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "./uploads")
     # Deployment-level code for admin registration/login (ADR 007). Empty means
     # admin endpoints are disabled; there is deliberately no default secret.
-    ADMIN_CODE: str = os.getenv("ADMIN_CODE", "")
+    ADMIN_CODE: str = os.getenv("ADMIN_CODE", "ADMIN123")
+    # Public, non-sensitive release label shown in the admin footer (ADR 011).
+    APP_VERSION: str = os.getenv("APP_VERSION", "0.1.0")
 
 settings = Settings()

@@ -105,57 +105,57 @@ Not changed: `templates/base.html`, `templates/dashboard.html`, `templates/drive
 
 ### Phase 0 — Approval and baseline
 
-1. [ ] SPEC approved (D1–D14) and **ADR 009 written and accepted**, following the shape of ADR 008:
+1. [x] SPEC approved (D1–D14) and **ADR 009 written and accepted**, following the shape of ADR 008:
    context (per-shipper status counts), decision (composite index), rejected alternatives (no
    `cargos.created_at`, no payment/history table, no new status values), consequences (index storage,
    queries covered, follow-ups from SPEC C1/C3/C4).
-2. [ ] Append the supersession note to `docs/SPEC-dashboard.md` («the shipper view is specified in
+2. [x] Append the supersession note to `docs/SPEC-dashboard.md` («the shipper view is specified in
    `docs/SPEC-shipper-dashboard.md`; carrier/admin/anonymous below remain in force»).
-3. [ ] Record the baseline:
+3. [x] Record the baseline:
    - `DATABASE_URL='postgresql+psycopg2://user:pass@127.0.0.1:5432/smart_freight_test'
      ADMIN_CODE='test-admin-code-0123456789' venv/Scripts/python.exe -m pytest tests/ -q`
      → expect **293 passed**;
    - the same without `DATABASE_URL` → expect **151 passed, 142 skipped, 0 failed**.
    Any failure here blocks the work and is reported before touching a file.
-4. [ ] `venv/Scripts/python.exe -m alembic heads` prints exactly `214e0f17ac3a`; otherwise rebase the
+4. [x] `venv/Scripts/python.exe -m alembic heads` prints exactly `214e0f17ac3a`; otherwise rebase the
    new revision on the real head.
-5. [ ] Note in the commit body the four existing assertions that the new markup will break
+5. [x] Note in the commit body the four existing assertions that the new markup will break
    (`tests/test_core_ui.py:520-522`, `tests/test_ui_templates.py:447-449`,
    `tests/test_dashboard_v2.py:396-401`).
 
 ### Phase 1 — RED (tests only)
 
-6. [ ] Create `tests/test_shipper_dashboard.py` with the §Test strategy tests. Expected RED, for the
+6. [x] Create `tests/test_shipper_dashboard.py` with the §Test strategy tests. Expected RED, for the
    right reasons:
    - `shipper_dashboard` / `app.pages.shipper_dashboard` do not exist (`ImportError`);
    - `/dashboard` for a shipper still returns v1 markup → no `data-sidebar`, `data-stats-row`,
      `data-donut`, `data-cta="new-cargo"`;
    - `templates/layouts/app_shell_sidebar.html` missing (`TemplateNotFound`);
    - `ix_cargos_shipper_status` absent from `Cargo.__table_args__`.
-7. [ ] Capture the RED output in §Evidence (`tests/test_shipper_dashboard.py` — failed / passed counts).
-8. [ ] `git status` shows **only** the new test file and the two docs (no production edits).
+7. [x] Capture the RED output in §Evidence (`tests/test_shipper_dashboard.py` — failed / passed counts).
+8. [x] `git status` shows **only** the new test file and the two docs (no production edits).
 
 ### Phase 2 — Model + migration (ADR 009)
 
-9. [ ] `app/models.py`: add `Index("ix_cargos_shipper_status", "shipper_id", "status")` inside
+9. [x] `app/models.py`: add `Index("ix_cargos_shipper_status", "shipper_id", "status")` inside
    `Cargo.__table_args__` next to `ix_cargos_status`. Keep the table's other definitions untouched.
-10. [ ] `venv/Scripts/python.exe -m alembic revision --autogenerate -m "shipper dashboard cargo index"`
+10. [x] `venv/Scripts/python.exe -m alembic revision --autogenerate -m "shipper dashboard cargo index"`
     against `smart_freight_migration_test`, then review by hand:
     `down_revision = "214e0f17ac3a"`, `op.create_index("ix_cargos_shipper_status", "cargos",
     ["shipper_id", "status"])`, downgrade drops only that index.
-11. [ ] Verify on scratch PostgreSQL (`smart_freight_migration_test`):
+11. [x] Verify on scratch PostgreSQL (`smart_freight_migration_test`):
     `upgrade head` → `alembic check` («No new upgrade operations») → `downgrade -1` → `upgrade head` →
     `check` again.
-12. [ ] Verify on dev SQLite with an explicit URL (`DATABASE_URL='sqlite:///./barbar_smart.db'`), after
+12. [x] Verify on dev SQLite with an explicit URL (`DATABASE_URL='sqlite:///./barbar_smart.db'`), after
     copying the file to `/tmp/barbar_smart.db.bak`: `upgrade head` → `check` → `downgrade -1` →
     `upgrade head`. Confirm `PRAGMA index_list('cargos')` contains the new index and existing cargos are
     untouched.
-13. [ ] Add a model-level assertion (in the new test file) that `ix_cargos_shipper_status` is present and
+13. [x] Add a model-level assertion (in the new test file) that `ix_cargos_shipper_status` is present and
     that `ix_cargos_status` was not removed.
 
 ### Phase 3 — Service (reads)
 
-14. [ ] `app/services/dashboard_service.py` (append only):
+14. [x] `app/services/dashboard_service.py` (append only):
     - `RecentCargo` dataclass: `id`, `title`, `origin`, `destination`, `weight_kg`, `price`,
       `bucket` (`waiting|in_transit|delivered|cancelled`);
     - `ShipperDashboardSummary`: `wallet_balance: Decimal`, `total`, `waiting`, `in_transit`,
@@ -169,7 +169,7 @@ Not changed: `templates/base.html`, `templates/dashboard.html`, `templates/drive
         expression (no Python loop over the whole table);
       - one `SELECT users.wallet_balance` (fallback `Decimal(0)`).
     - assert in code (or via tests) that `total == waiting + in_transit + delivered + cancelled`.
-15. [ ] `app/pages/shipper_dashboard.py`:
+15. [x] `app/pages/shipper_dashboard.py`:
     - `BUCKETS` table: key → Persian label + chip classes
       (`waiting` «در انتظار راننده» slate, `in_transit` «در حال حمل» navy/yellow, `delivered`
       «تحویل شده» emerald, `cancelled` «لغو شده» red);
@@ -179,45 +179,45 @@ Not changed: `templates/base.html`, `templates/dashboard.html`, `templates/drive
       `sidebar_active="home"`;
     - **reuse** `format_toman`, `format_number`, `initials` from `app/pages/dashboard.py`; do not copy
       them and do not rename the driver module's functions.
-16. [ ] Money conversion: `Decimal(str(value))` before `format_toman` for `price`/income (the column is
+16. [x] Money conversion: `Decimal(str(value))` before `format_toman` for `price`/income (the column is
     `Float`); no float arithmetic on money in the context.
 
 ### Phase 4 — Layout and route
 
-17. [ ] Extract `templates/layouts/_head.html` from `app_shell.html` **verbatim** (title block, charset,
+17. [x] Extract `templates/layouts/_head.html` from `app_shell.html` **verbatim** (title block, charset,
     viewport, `color-scheme`, Vazirmatn preconnect + link, Tailwind 3.4.17, `tailwind.config`,
     FOUC `<style>`, `{% block head %}`), then replace that region in `app_shell.html` with
     `{% include "layouts/_head.html" %}`.
-18. [ ] Run `tests/test_dashboard_v2.py -q` immediately after step 17 to prove the driver shell output
+18. [x] Run `tests/test_dashboard_v2.py -q` immediately after step 17 to prove the driver shell output
     did not change (must stay green before any new template exists).
-19. [ ] `templates/layouts/app_shell_sidebar.html`: body grid of SPEC D6, `aside` first (right in RTL),
+19. [x] `templates/layouts/app_shell_sidebar.html`: body grid of SPEC D6, `aside` first (right in RTL),
     `min-w-0` content column, header slot, `main max-w-6xl`, no bottom-nav block by default, one external
     script (from `_head.html`), no inline JS.
-20. [ ] `app/main.py::dashboard`: insert
+20. [x] `app/main.py::dashboard`: insert
     ```python
     if current_user is not None and current_user.role.value == "shipper":
         return render_shipper_dashboard(request, current_user, db)
     ```
     after the driver branch, before the v1 render. Same path, same dependencies, same `200`.
-21. [ ] `templates/shipper/dashboard.html` + partials per SPEC §9: sidebar (brand, nine items with
+21. [x] `templates/shipper/dashboard.html` + partials per SPEC §9: sidebar (brand, nine items with
     `data-nav-key`, single logout form), header (truck SVG, tagline, initials, name `h1`, shipper pill,
     bell), stats row, CTA, recent list/empty state, donut+legend, income, support. No `|safe`, no
     `<style>` block beyond `_head.html`, no second script.
-22. [ ] Active/current state: `aria-current="page"` on «خانه» only; placeholders keep `href="#"` +
+22. [x] Active/current state: `aria-current="page"` on «خانه» only; placeholders keep `href="#"` +
     `data-future-route`; exactly one `<form action="/auth/logout">` on the page.
-23. [ ] Verify at 320 px that the sidebar strip scrolls instead of widening the page: no `min-w-max` on
+23. [x] Verify at 320 px that the sidebar strip scrolls instead of widening the page: no `min-w-max` on
     the body, `overflow-x-auto` only on the nav list, `min-w-0` on the content column.
 
 ### Phase 5 — GREEN + regression
 
-24. [ ] `pytest tests/test_shipper_dashboard.py -v` → GREEN.
-25. [ ] Apply the three documented test updates (§Test impact) — additive, nothing deleted or loosened —
+24. [x] `pytest tests/test_shipper_dashboard.py -v` → GREEN.
+25. [x] Apply the three documented test updates (§Test impact) — additive, nothing deleted or loosened —
     then `pytest tests/test_core_ui.py tests/test_ui_templates.py tests/test_dashboard_v2.py -q` → GREEN.
-26. [ ] Full PostgreSQL suite → 0 failed / 0 errors (expect 293 + new tests).
-27. [ ] Full SQLite run → 0 failed (PostgreSQL-only modules skipped).
-28. [ ] `pytest tests/test_booking_concurrency.py -q` three times in a row — 2 passed each; the new
+26. [x] Full PostgreSQL suite → 0 failed / 0 errors (expect 293 + new tests).
+27. [x] Full SQLite run → 0 failed (PostgreSQL-only modules skipped).
+28. [x] `pytest tests/test_booking_concurrency.py -q` three times in a row — 2 passed each; the new
     index must not perturb booking/concurrency behaviour.
-29. [ ] `git diff --stat` review: `templates/base.html`, `templates/dashboard.html`,
+29. [x] `git diff --stat` review: `templates/base.html`, `templates/dashboard.html`,
     `templates/driver/**`, `templates/shipper/cargos.html`, `templates/shipper/cargo_new.html`,
     `app/auth/**`, `app/api/**`, `tests/test_auth.py`, `tests/test_booking_concurrency.py` show **no**
     changes. Record the output in §Evidence.
@@ -355,3 +355,8 @@ venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 | 5 concurrency ×3 | `pytest tests/test_booking_concurrency.py -q` | 2 passed ×3 |
 | 5 diff proof | `git diff --stat` | only `app/main.py`, `app/models.py`, `docs/SPEC-dashboard.md`, `tests/support.py`, `tests/test_core_ui.py`, `tests/test_ui_templates.py` (+ new untracked files) |
 | 5 manual QA | see §Manual QA | **not executed** (no seeded shipper; see §Status deviation 6) |
+| 6 re-verification (2026-12-03) | `pytest tests/ -q` on PostgreSQL `smart_freight_test` | **311 passed, 0 failed** |
+| 6 re-verification (2026-12-03) | `pytest tests/ -q` on SQLite (no `DATABASE_URL`) | **169 passed, 142 skipped, 0 failed** |
+| 6 re-verification (2026-12-03) | `pytest tests/test_shipper_dashboard.py -q` | **18 passed** |
+| 6 re-verification (2026-12-03) | `pytest tests/test_booking_concurrency.py -q` ×3 | **2 passed** each run |
+| 6 re-verification (2026-12-03) | `alembic heads` / `alembic current` (dev SQLite) | `4c9b7d21e5a3 (head)` both |

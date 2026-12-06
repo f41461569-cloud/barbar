@@ -1,0 +1,25 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}داشبورد مدیریت — باربر هوشمند{% endblock %}
+
+{% block sidebar %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block app_header %}{% include "admin/_header.html" %}{% endblock %}
+
+{% block content %}
+{% include "admin/_stats.html" %}
+
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+  <div class="min-w-0 lg:col-span-2">
+    {% include "admin/_months_chart.html" %}
+  </div>
+  {% include "admin/_status_donut.html" %}
+</div>
+
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+  {% include "admin/_activities.html" %}
+  {% include "admin/_quick_management.html" %}
+</div>
+{% endblock %}
+
+{% block app_footer %}{% include "admin/_footer.html" %}{% endblock %}

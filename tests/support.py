@@ -266,6 +266,76 @@ def make_booking(
         db.close()
 
 
+def make_complaint(
+    subject: str = "شکایت آزمایشی",
+    severity: str = "medium",
+    status: str = "open",
+    *,
+    created_at: datetime | None = None,
+    user: User | None = None,
+    cargo: Cargo | None = None,
+) -> "Complaint":
+    """Insert one complaint row for the admin dashboard's read model (ADR 010)."""
+
+    from app.models import Complaint
+
+    values = {"subject": subject, "severity": severity, "status": status}
+    if created_at is not None:
+        values["created_at"] = created_at
+    if user is not None:
+        values["user_id"] = user.id
+    if cargo is not None:
+        values["cargo_id"] = cargo.id
+
+    db = SessionLocal()
+    try:
+        complaint = Complaint(**values)
+        db.add(complaint)
+        db.commit()
+        db.refresh(complaint)
+        db.expunge(complaint)
+        return complaint
+    finally:
+        db.close()
+
+
+def make_system_log(
+    action: str = "document.approved",
+    *,
+    entity_type: str | None = None,
+    entity_id: int | None = None,
+    message: str | None = None,
+    created_at: datetime | None = None,
+    actor: User | None = None,
+) -> "SystemLog":
+    """Insert one activity-log row (ADR 011: read-only, no producer in the app)."""
+
+    from app.models import SystemLog
+
+    values: dict = {"action": action}
+    if entity_type is not None:
+        values["entity_type"] = entity_type
+    if entity_id is not None:
+        values["entity_id"] = entity_id
+    if message is not None:
+        values["message"] = message
+    if created_at is not None:
+        values["created_at"] = created_at
+    if actor is not None:
+        values["actor_id"] = actor.id
+
+    db = SessionLocal()
+    try:
+        log = SystemLog(**values)
+        db.add(log)
+        db.commit()
+        db.refresh(log)
+        db.expunge(log)
+        return log
+    finally:
+        db.close()
+
+
 def make_document(
     driver: User,
     doc_type: str = "license",

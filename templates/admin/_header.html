@@ -1,0 +1,66 @@
+<header data-admin-header class="bg-[#0a192f] text-white">
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <svg class="hidden h-10 w-auto shrink-0 sm:block" viewBox="0 0 120 56" fill="none"
+           aria-hidden="true" focusable="false">
+        <path d="M4 14a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v26H4V14Z" fill="#fbbf24"></path>
+        <path d="M56 22h20l16 12v6H56V22Z" fill="#fbbf24" opacity=".75"></path>
+        <rect x="60" y="26" width="14" height="8" rx="2" fill="#0a192f" opacity=".5"></rect>
+        <circle cx="22" cy="42" r="7" fill="#e2e8f0"></circle>
+        <circle cx="22" cy="42" r="3" fill="#0a192f"></circle>
+        <circle cx="74" cy="42" r="7" fill="#e2e8f0"></circle>
+        <circle cx="74" cy="42" r="3" fill="#0a192f"></circle>
+        <path d="M4 34h52" stroke="#0a192f" stroke-opacity=".35" stroke-width="2"></path>
+      </svg>
+
+      <form role="search" data-admin-search method="get" action="/cargos"
+            class="flex min-w-0 flex-1 items-center gap-2">
+        <input type="hidden" name="status" value="all">
+        <label for="admin-search-origin" class="sr-only">جستجوی بار بر اساس مبدأ</label>
+        <input id="admin-search-origin" type="search" name="origin" maxlength="200"
+               placeholder="جستجوی بار بر اساس مبدأ…"
+               class="min-h-11 w-36 min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-slate-300 focus:border-[#fbbf24] focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-56">
+        <button type="submit"
+                class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#fbbf24] px-3 text-sm font-bold text-[#0a192f] transition-colors hover:bg-[#fcd34d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+          جستجو
+        </button>
+      </form>
+
+      <a data-header-messages href="#" data-future-route="/admin/complaints"
+         aria-label="{{ header.messages_label }}"
+         class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"></path>
+          <path d="m3 7 9 6 9-6"></path>
+        </svg>
+        <span data-badge="open-complaints"{% if header.messages_hidden %} hidden{% endif %}
+              class="absolute -top-1 left-0 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{{ header.messages_badge }}</span>
+      </a>
+
+      <a data-notification-bell href="/admin/documents" data-notification-count="{{ header.pending_count }}"
+         aria-label="{{ header.bell_label }}"
+         class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>
+          <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+        </svg>
+        <span data-badge="pending-documents"{% if header.bell_hidden %} hidden{% endif %}
+              class="absolute -top-1 left-0 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{{ header.pending_badge }}</span>
+      </a>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="min-w-0 text-right">
+        <h1 class="truncate text-base font-bold text-white">سلام، {{ current_user.name }}</h1>
+        <span data-role-badge
+              class="mt-1 inline-flex rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-medium text-orange-700">
+          مدیر سیستم
+        </span>
+      </div>
+      <span data-avatar aria-hidden="true"
+            class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#fbbf24]/15 text-sm font-bold text-[#fbbf24] ring-2 ring-[#fbbf24]/40">{{ initials }}</span>
+    </div>
+  </div>
+</header>

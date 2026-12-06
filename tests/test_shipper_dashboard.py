@@ -446,11 +446,17 @@ def test_driver_carrier_admin_anonymous_unchanged():
     assert "data-wallet-card" in driver
     assert "data-sidebar" not in driver
 
-    for role in ("carrier", "admin"):
-        body = _dashboard(make_user(role))
-        assert "data-sidebar" not in body, role
-        assert "data-wallet-card" not in body, role
-        assert "data-stats-row" not in body, role
+    carrier = _dashboard(make_user("carrier"))
+    assert "data-sidebar" not in carrier
+    assert "data-wallet-card" not in carrier
+    assert "data-stats-row" not in carrier
+
+    # Admin left v1 for the admin dashboard (SPEC-admin-dashboard D1).
+    admin = _dashboard(make_user("admin"))
+    assert "data-sidebar" in admin
+    assert "data-stats-row" in admin
+    assert "data-admin-header" in admin
+    assert "data-wallet-card" not in admin
 
     from app.main import app
 

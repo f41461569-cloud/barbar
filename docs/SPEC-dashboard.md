@@ -9,7 +9,10 @@ API change).
 > `docs/SPEC-dashboard-v2.md`.
 >
 > **Supersession note (2026-11-29):** the **shipper** view specified here is replaced by
-> `docs/SPEC-shipper-dashboard.md`. The carrier, admin and anonymous views below remain in force.
+> `docs/SPEC-shipper-dashboard.md`.
+>
+> **Supersession note (2026-12-03):** the **admin** view specified here is replaced by
+> `docs/SPEC-admin-dashboard.md`. The carrier and anonymous views below remain in force.
 
 ## Context
 `GET /dashboard` currently renders a single small glass card with a heading, one welcome line and a

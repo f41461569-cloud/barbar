@@ -1,0 +1,30 @@
+<footer data-admin-footer class="bg-[#0a192f] text-white">
+  <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between lg:px-6">
+    <p class="flex items-center gap-1">
+      <span class="sr-only">نسخه برنامه</span>
+      <span data-app-version>{{ footer.version }}</span>
+    </p>
+
+    <p class="flex flex-wrap items-center gap-2 text-slate-300">
+      <span class="sr-only">زمان نمایش صفحه</span>
+      <span data-footer-date>{{ footer.date }}</span>
+      <span aria-hidden="true">—</span>
+      <span data-footer-time>{{ footer.time }}</span>
+    </p>
+
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span data-system-status="online" class="flex items-center gap-2">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#10b981]" aria-hidden="true"></span>
+        وضعیت سامانه: آنلاین
+      </span>
+      <a href="/health"
+         class="inline-flex min-h-11 items-center rounded-lg px-2 text-xs text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f]">
+        بررسی سلامت
+      </a>
+      <a data-cta="support" href="#" data-future-route="/support/live"
+         class="inline-flex min-h-11 items-center rounded-lg px-2 text-xs text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f]">
+        پشتیبانی آنلاین
+      </a>
+    </div>
+  </div>
+</footer>

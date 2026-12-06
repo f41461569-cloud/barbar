@@ -526,8 +526,15 @@ def test_dashboard_cargo_link_and_quick_links(upload_dir):
     assert 'data-nav-key="new"' in shipper_body
     assert 'href="/shipper/cargos/new"' in shipper_body
 
+    # Admin dashboard (SPEC-admin-dashboard-v2 D9/D10): the v1 quick-link row is gone;
+    # the documents queue is a quick-management tile and the cargos destination is
+    # reached from the sidebar.
     admin_body = client_for(make_user("admin")).get("/dashboard").text
-    assert 'data-quick-link="admin-documents"' in admin_body
+    assert 'data-quick-link="admin-documents"' not in admin_body
+    assert 'data-quick-action="documents"' in admin_body
+    assert 'href="/admin/documents"' in admin_body
+    assert 'data-nav-key="cargos"' in admin_body
+    assert 'href="/cargos?status=all"' in admin_body
 
     carrier_body = client_for(make_user("carrier")).get("/dashboard").text
     assert "data-quick-links" not in carrier_body

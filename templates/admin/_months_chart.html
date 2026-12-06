@@ -1,0 +1,67 @@
+<section data-months-chart aria-labelledby="months-title"
+         class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 id="months-title" class="text-base font-bold text-[#0a192f]">روند فعالیت‌ها در ۶ ماه اخیر</h2>
+      <p class="mt-1 text-xs text-slate-500">۶ ماه اخیر — رزروها و کاربران جدید</p>
+    </div>
+    <ul class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+      <li class="flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#0a192f]" aria-hidden="true"></span>
+        رزروها
+      </li>
+      <li class="flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#fbbf24]" aria-hidden="true"></span>
+        کاربران جدید
+      </li>
+    </ul>
+  </div>
+
+  {% if months.empty %}
+  <div data-months-empty
+       class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+    <p class="text-sm text-slate-500">در شش ماه گذشته فعالیتی ثبت نشده است.</p>
+  </div>
+  {% else %}
+  <div data-months-plot tabindex="0" role="img"
+       aria-label="نمودار گروهی رزروها و کاربران جدید در شش ماه اخیر؛ اعداد در جدول زیر آمده است"
+       class="mt-4 flex h-48 items-end gap-3 overflow-x-auto rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24] focus-visible:ring-offset-2">
+    {% for row in months.rows %}
+    <div data-month="{{ row.label }}" class="flex h-full min-w-12 flex-1 flex-col items-center justify-end gap-1">
+      <div class="flex h-36 w-full items-end justify-center gap-1" aria-hidden="true">
+        <span data-month-bookings style="height: {{ row.bookings_pct }}%"
+              class="w-3 rounded-t bg-[#0a192f] {{ 'bg-[#e2e8f0]' if row.bookings_pct == 0 }}"></span>
+        <span data-month-users style="height: {{ row.users_pct }}%"
+              class="w-3 rounded-t bg-[#fbbf24] {{ 'bg-[#e2e8f0]' if row.users_pct == 0 }}"></span>
+      </div>
+      <span class="whitespace-nowrap text-[11px] text-slate-500">{{ row.label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <table data-months-table class="sr-only">
+    <caption>رزروها و کاربران جدید در شش ماه اخیر</caption>
+    <thead>
+      <tr>
+        <th scope="col">ماه</th>
+        <th scope="col">رزروها</th>
+        <th scope="col">کاربران جدید</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in months.rows %}
+      <tr data-month-row="{{ row.label }}">
+        <th scope="row">{{ row.label }} {{ row.year }}</th>
+        <td data-month-row-bookings>{{ row.bookings }}</td>
+        <td data-month-row-users>{{ row.users }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p data-months-total class="mt-3 text-xs text-slate-500">
+    مجموع رزروها: <span data-months-total-bookings>{{ months.total_bookings }}</span>
+    | کاربران جدید: <span data-months-total-users>{{ months.total_users }}</span>
+  </p>
+</section>

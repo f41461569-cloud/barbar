@@ -1,0 +1,72 @@
+{% set nav_icons = {
+  "dashboard": "M3 10.5 12 3l9 7.5V21H3V10.5Z",
+  "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87",
+  "cargos": "M3 16V6a1 1 0 0 1 1-1h9v11M13 9h4l4 4v3h-8M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  "drivers": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 3v4M12 17v4M5 12H3M21 12h-2M7.8 7.8 6.4 6.4M17.6 17.6l-1.4-1.4M16.2 7.8l1.4-1.4M6.4 17.6l1.4-1.4",
+  "companies": "M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M7 8h4M7 12h4M7 16h4M17 13h1M17 17h1M2 21h20",
+  "reports": "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  "finance": "M3 7h18v10H3zM3 11h18M7 15h3",
+  "complaints_support": "M12 9v4M12 17h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z",
+  "settings": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4",
+  "activity_log": "M3 12h4l2 6 4-14 2 8h6"
+} %}
+{% set nav_items = [
+  {"key": "dashboard", "label": "داشبورد", "href": "/dashboard", "future": None},
+  {"key": "users", "label": "مدیریت کاربران", "href": "#", "future": "/admin/users"},
+  {"key": "cargos", "label": "مدیریت بارها", "href": "/cargos?status=all", "future": None},
+  {"key": "drivers", "label": "مدیریت رانندگان", "href": "#", "future": "/admin/drivers"},
+  {"key": "companies", "label": "مدیریت شرکت‌ها", "href": "#", "future": "/admin/companies"},
+  {"key": "reports", "label": "گزارش‌ها", "href": "#", "future": "/admin/reports"},
+  {"key": "finance", "label": "مدیریت مالی", "href": "#", "future": "/admin/finance"},
+  {"key": "complaints_support", "label": "شکایات و پشتیبانی", "href": "#", "future": "/admin/complaints"},
+  {"key": "settings", "label": "تنظیمات سیستم", "href": "#", "future": "/admin/settings"},
+  {"key": "activity_log", "label": "لاگ فعالیت‌ها", "href": "#", "future": "/admin/activity"}
+] %}
+
+<aside data-sidebar
+       class="bg-[#0a192f] px-3 py-3 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:px-5 lg:py-6">
+  <div class="px-1 pb-3 lg:pb-6">
+    <div data-brand="smart-freight" class="flex items-center gap-2">
+      <svg class="h-8 w-8 shrink-0 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 16V6a1 1 0 0 1 1-1h9v11"></path>
+        <path d="M13 9h4l4 4v3h-8"></path>
+        <circle cx="7" cy="17" r="2"></circle>
+        <circle cx="17" cy="17" r="2"></circle>
+      </svg>
+      <span class="text-sm font-bold text-white lg:text-base">باربر هوشمند</span>
+    </div>
+    <p data-panel-label class="mt-1 hidden text-xs text-slate-300 lg:block">پنل مدیریت</p>
+  </div>
+
+  <nav aria-label="ناوبری مدیریت"
+       class="flex gap-2 overflow-x-auto pb-2 lg:flex-1 lg:flex-col lg:gap-1 lg:overflow-visible">
+    {% for item in nav_items %}
+    <a data-nav-key="{{ item.key }}" href="{{ item.href }}"
+       {% if item.future %}data-future-route="{{ item.future }}"{% endif %}
+       {% if item.key == "dashboard" %}aria-current="page"{% endif %}
+       class="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none {% if item.key == 'dashboard' %}bg-[#fbbf24] font-bold text-[#0a192f]{% else %}text-slate-300 hover:bg-[#112240] hover:text-white{% endif %}">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="{{ nav_icons[item.key] }}"></path>
+      </svg>
+      <span>{{ item.label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <div class="mt-3 border-t border-white/10 pt-3 lg:mt-6 lg:pt-4">
+    <form method="post" action="/auth/logout">
+      <button type="submit" data-sidebar-logout
+              class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <path d="m16 17 5-5-5-5"></path>
+          <path d="M21 12H9"></path>
+        </svg>
+        خروج
+      </button>
+    </form>
+  </div>
+</aside>

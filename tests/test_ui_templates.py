@@ -329,7 +329,7 @@ ROLE_PILL_TOKENS = {
     "carrier": ("bg-purple-50", "text-purple-700"),
     "admin": ("bg-orange-50", "text-orange-700"),
 }
-FLEET_ROLES = ("carrier", "admin")
+FLEET_ROLES = ("carrier",)
 
 GENERIC_GREETING = "به باربر هوشمند خوش آمدید."
 
@@ -448,9 +448,13 @@ def test_dashboard_role_identity(role, admin_code):
         # Fleet: carrier and admin see it; driver and shipper never do.
         assert (FLEET_TITLE in body) is (role in FLEET_ROLES), role
         # Driver is dashboard v2 (SPEC-dashboard-v2 D6); shipper is dashboard v2 with a
-        # sidebar (SPEC-shipper-dashboard D13); carrier/admin keep v1.
+        # sidebar (SPEC-shipper-dashboard D13); admin is the admin dashboard
+        # (SPEC-admin-dashboard D1); carrier keeps v1.
         assert ("data-wallet-card" in body) is (role == "driver"), role
-        assert ("data-stats-row" in body) is (role in ("driver", "shipper")), role
-        assert ("data-sidebar" in body) is (role == "shipper"), role
+        assert ("data-stats-row" in body) is (
+            role in ("driver", "shipper", "admin")
+        ), role
+        assert ("data-sidebar" in body) is (role in ("shipper", "admin")), role
+        assert ("data-admin-header" in body) is (role == "admin"), role
     finally:
         _cleanup(phone, usernames=(username,) if username else ())

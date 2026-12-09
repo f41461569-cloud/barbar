@@ -6,6 +6,8 @@ and failures re-render the page as HTML instead of FastAPI's JSON 422.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -18,9 +20,9 @@ from app.auth.errors import (
     InvalidCredentials,
     RegistrationConflict,
 )
-from app.auth.security import create_access_token
+from app.auth.security import create_access_token, decode_access_token
 from app.database import get_db
-from app.models import User
+from app.models import User, UserSession
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 templates = Jinja2Templates(directory="templates")
@@ -86,8 +88,19 @@ def _token_payload(user: User) -> dict[str, str]:
     return payload
 
 
-def _login_response(user: User) -> RedirectResponse:
+def _login_response(user: User, db: Session) -> RedirectResponse:
     token = create_access_token(_token_payload(user))
+    payload = decode_access_token(token)
+    if payload.get("jti") and payload.get("exp"):
+        # One session row per login so an admin can revoke access (ADR 012, D9).
+        db.add(
+            UserSession(
+                user_id=user.id,
+                token_jti=payload["jti"],
+                expires_at=datetime.utcfromtimestamp(int(payload["exp"])),
+            )
+        )
+        db.commit()
     response = RedirectResponse(url="/dashboard", status_code=303)
     response.set_cookie(
         key="access_token",
@@ -343,7 +356,7 @@ def login(
             error=exc.message,
             values={"phone": phone},
         )
-    return _login_response(user)
+    return _login_response(user, db)
 
 
 @router.get("/admin/login", response_class=HTMLResponse)
@@ -377,11 +390,27 @@ def admin_login(
             error=exc.message,
             values={"username": username},
         )
-    return _login_response(user)
+    return _login_response(user, db)
 
 
 @router.post("/logout")
-def logout():
+def logout(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    token = request.cookies.get("access_token") or ""
+    payload = decode_access_token(token) if token else {}
+    jti = payload.get("jti")
+    if jti:
+        session = (
+            db.query(UserSession)
+            .filter(UserSession.token_jti == jti, UserSession.revoked_at.is_(None))
+            .one_or_none()
+        )
+        if session is not None:
+            session.revoked_at = datetime.utcnow()
+            db.commit()
+
     response = RedirectResponse(url="/auth/login", status_code=302)
     response.delete_cookie(key="access_token")
     return response

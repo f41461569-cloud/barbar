@@ -1,0 +1,163 @@
+# PLAN — تکمیل سامانه بر اساس چک‌لیست استاد (v1, پیش‌نویس)
+
+**وضعیت:** Approved — 2026-12-09 · فازهای ۰، ۱ و ۲ پیاده‌سازی شد
+**SPEC مرجع:** `docs/SPEC-professor-checklist.md`
+**روش:** TDD (RED → GREEN → refactor) در هر فاز؛ پس از هر فاز: سوئیت کامل SQLite + (در صورت تغییر مدل) round-trip مایگریشن SQLite و PostgreSQL.
+
+---
+
+## فاز ۰ — آماده‌سازی (Gate)
+
+1. [x] بکاپ `barbar_smart.db` به `D:\progect\backups\barbar_smart-<timestamp>.db`
+2. [x] ثبت baseline سوئیت SQLite (انتظار: ۲۰۷ passed / ۱۴۲ skipped)
+3. [ ] راه‌اندازی PostgreSQL محلی (`pgsql/bin/pg_ctl -D pgdata start`) و ثبت baseline PG — **مسدود**: هر اتصال باعث کرش `0xC0000142` می‌شود
+4. [x] ثبت `alembic heads` فعلی (انتظار: `3b7c9e15d2a4`)
+
+**Gate:** baseline هر دو دیتابیس ثبت شده باشد.
+
+---
+
+## فاز ۱ — RBAC هستهٔ چندبه‌چند (اولویت اول کاربر) — ✅ انجام شد
+
+**تست‌ها (ابتدا نوشته می‌شوند):** `tests/test_rbac.py`
+- `test_roles_and_permissions_seeded` — چهار نقش و مجموعهٔ مجوزهای `role-permission-matrix.md` موجود است
+- `test_user_with_two_roles_unions_permissions`
+- `test_admin_role_is_superuser`
+- `test_assign_and_revoke_role_updates_effective_permissions`
+- `test_backfill_creates_user_role_from_primary_role` — برای هر کاربر موجود یک ردیف
+- `test_require_permission_dependency_403` (صفحه → 403، API → JSON `detail.code`)
+- `test_sidebar_hides_items_without_permission`
+- `test_deactivating_user_revokes_sessions` (D9)
+
+**پیاده‌سازی:**
+- مدل‌ها: `Role`, `Permission`, `UserRole` (واسط), `RolePermission`, `UserSession`
+- مایگریشن افزایشی `..._rbac.py` با seed نقش/مجوز و backfill
+- `app/auth/permissions.py`: `PERMISSIONS`, `ROLE_PERMISSIONS`, `effective_permissions(user)`, `require_permission(code)`, `has_permission` در Jinja
+- `users.role` دست‌نخورده می‌ماند (D1)
+- `docs/role-permission-matrix.md` → وضعیت Implemented
+
+**Gate:** همهٔ تست‌های RBAC سبز + سوئیت کامل بدون خطا + round-trip مایگریشن روی SQLite و PostgreSQL.
+
+---
+
+## فاز ۲ — مدیریت کاربران ادمین (CRUD + جست‌وجو + فیلتر + وضعیت + نقش) — ✅ انجام شد
+
+**تست‌ها:** `tests/test_admin_users.py`
+- لیست با جست‌وجو (نام/تلفن/نام کاربری/کد ملی) و فیلتر نقش/وضعیت
+- صفحه‌بندی (`page`, `page_size`) و شمارش کل
+- `POST /admin/users/{id}/status` با دلیل اجباری؛ `422` برای غیرفعال‌سازی خود مدیر؛ `404` ناموجود
+- `POST /admin/users/{id}/roles` (افزودن/حذف نقش) و اثر فوری روی مجوزها
+- نوشتن `system_logs` برای هر تغییر + ابطال نشست‌ها
+- `403` برای نقش غیرمجاز؛ Empty state
+
+**پیاده‌سازی:** `app/services/user_admin_service.py`، `app/pages/admin_users.py`، قالب‌های `templates/admin/users*.html`، آیتم سایدبار واقعی.
+
+**Gate:** تست‌های فاز سبز؛ سایدبار «مدیریت کاربران» بدون `href="#"`.
+
+---
+
+## فاز ۳ — رانندگان، شرکت‌ها و ناوگان
+
+**تست‌ها:** `tests/test_admin_drivers.py`, `tests/test_admin_companies.py`
+- لیست رانندگان + جست‌وجو (نام/پلاک/گواهینامه) + فیلتر ناوگان + شمارش سفر فعال
+- لیست شرکت‌ها + جست‌وجو + فیلتر وضعیت + شمارش واقعی ناوگان از `fleet_vehicles`
+- `POST /admin/companies/{id}/status`، `POST /admin/companies/{id}/reg-number` (ویرایش پروانه، `409` تکراری)
+- CRUD خودرو ناوگان در پنل carrier (Phase 6) با تست سرویس مشترک
+
+**پیاده‌سازی:** `carrier_profiles`, `fleet_vehicles`, `driver_profiles` + صفحات ادمین.
+
+---
+
+## فاز ۴ — شکایات و پشتیبانی (همهٔ نقش‌ها)
+
+**تست‌ها:** `tests/test_support.py`
+- `GET/POST /support` برای هر نقش (ایجاد تیکت واقعی)
+- `GET /admin/complaints` با فیلتر وضعیت/اولویت + جست‌وجوی متن
+- `POST /admin/complaints/{id}/reply` → `complaint_comments` + تغییر وضعیت + `resolved_at`
+- `404` شناسه نامعتبر، `422` متن کوتاه، `403` نقش غیرمجاز
+
+---
+
+## فاز ۵ — مالی، فاکتورها و گزارش‌ها
+
+**تست‌ها:** `tests/test_admin_finance.py`
+- KPI مالی از `wallet_transactions` و `cargos.price` رزروهای completed
+- فیلتر نوع/وضعیت/بازه تاریخ + جست‌وجو
+- `POST /admin/finance/payouts/{id}/settle` (قفل دکمه، `409` تسویهٔ تکراری)
+- `GET /admin/reports/*.csv` با هدر درست و تعداد سطر برابر DB
+- `422` بازهٔ معکوس
+
+**پیاده‌سازی:** `wallet_transactions`, `invoices`, `bills_of_lading` + صفحات `admin/finance.html`, `admin/reports.html`.
+
+---
+
+## فاز ۶ — پنل شرکت باربری (نقش carrier)
+
+**تست‌ها:** `tests/test_carrier_panel.py`
+- `GET /dashboard` برای carrier → داشبورد carrier (نه v1)
+- CRUD ناوگان (`/carrier/fleet`): create/edit/delete با اعتبارسنجی پلاک یکتا و ظرفیت
+- لیست سفرها/اعزام‌ها، کیف پول، گزارش‌ها، پروفایل شرکت
+- `403` برای نقش دیگر
+
+---
+
+## فاز ۷ — تکمیل پنل راننده
+
+**تست‌ها:** `tests/test_driver_pages.py`
+- `/driver/trips` (فیلتر وضعیت، صفحه‌بندی)، `/driver/wallet` (تراکنش‌ها)، `/driver/profile` (ویرایش مشخصات + `driver_profiles`/`driver_preferences`)، `/driver/reports`
+
+---
+
+## فاز ۸ — تکمیل پنل صاحب بار
+
+**تست‌ها:** `tests/test_shipper_pages.py`
+- `/shipper/track`، `/shipper/orders`، `/shipper/payments` (فاکتور)، `/shipper/settings` (پروفایل)
+- ویرایش و لغو بار (`POST /shipper/cargos/{id}/edit|delete`) با محدودیت «رزرو فعال»
+- رانندگان پیشنهادی از دادهٔ واقعی (رانندگان verified با ناوگان سازگار)
+
+---
+
+## فاز ۹ — تنظیمات سیستم و لاگ فعالیت
+
+**تست‌ها:** `tests/test_admin_settings_activity.py`
+- `GET/POST /admin/settings` با کلیدهای مجاز و `422` عدد نامعتبر؛ مخفی بودن مقادیر محیطی
+- `GET /admin/activity` با فیلتر action/entity_type/actor/بازه + صفحه‌بندی (`limit ≤ 100`)
+- نوشتن `system_logs` از همهٔ فازهای قبلی بررسی می‌شود
+
+---
+
+## فاز ۱۰ — صیقل نهایی: واکنش‌گرایی، UX، مستندات
+
+1. [ ] بازبینی همهٔ قالب‌ها: `sm:`/`lg:`، ناوبری افقی موبایل، `min-h-11`، `focus-visible`
+2. [ ] حذف تمام `href="#"` و `data-future-route` باقی‌مانده (بررسی خودکار با تست)
+3. [ ] تست کلان: هر آیتم منوی همهٔ نقش‌ها `200` برمی‌گرداند
+4. [ ] به‌روزرسانی `docs/dashboard-specification.md` (وضعیت Implemented + جدول endpointها)، `docs/role-permission-matrix.md`، `docs/SRS.md`
+5. [ ] سوئیت کامل SQLite + PG (شامل `test_booking_concurrency.py` ×۳)
+6. [ ] بروزرسانی `APP_VERSION`
+
+---
+
+## Evidence — 2026-12-09
+
+| مورد | نتیجه |
+|---|---|
+| `pytest tests/test_rbac.py` | **19 passed** |
+| `pytest tests/test_admin_users.py` | **18 passed** |
+| `pytest tests/` (SQLite) | **244 passed / 142 skipped / 0 failed** (baseline: 207/142) |
+| مایگریشن SQLite | `upgrade → check (No new upgrade operations) → downgrade -1 → upgrade → check` پاک |
+| PostgreSQL | **اجرا نشد**: نصب محلی `pgsql/` هنگام هر اتصال با `0xC0000142` کرش می‌کند |
+| فایل‌های جدید | `app/auth/permissions.py`, `app/services/rbac_service.py`, `app/services/user_admin_service.py`, `app/pages/admin_users.py`, `templates/admin/users.html`, `alembic/versions/9c1d4f7a2b55_…py` |
+| فایل‌های تغییر‌یافته | `app/models.py` (۵ جدول + event نقش اصلی), `app/auth/security.py` (jti + ابطال نشست), `app/auth/routes.py` (ثبت نشست + ابطال در خروج), `app/pages/__init__.py` (global `has_permission` + پیام‌های flash), `app/main.py` (روتر), `templates/admin/_sidebar.html` (لینک واقعی + `active_key`), `templates/admin/_quick_management.html` |
+| تست‌های به‌روزشده | `tests/test_admin_dashboard.py` (آیتم «مدیریت کاربران» دیگر placeholder نیست) |
+
+## معیارهای کیفیت در هر فاز
+
+- صفر تست قرمز؛ صفر رگرسیون در سوئیت کامل
+- هر مسیر جدید: تست دسترسی مثبت و منفی
+- صفر داده ساختگی در کد تولیدی و قالب‌ها
+- هر فرم نوشتن: PRG + پیام فارسی + `system_logs`
+- هر مایگریشن: `upgrade → check → downgrade -1 → upgrade → check` روی SQLite و PostgreSQL
+
+## ترتیب پیشنهادی اجرا
+
+فاز ۰ → ۱ → ۲ → ۳ → ۴ → ۵ → ۶ → ۷ → ۸ → ۹ → ۱۰ (ترتیبی که در بالا آمده؛ RBAC و CRUD کاربران اولویت اول کاربر است).

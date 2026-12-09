@@ -97,6 +97,30 @@ class UnsupportedFileType(DomainError):
     message = "فقط PDF، JPG و PNG مجاز است."
 
 
+class UserNotFound(DomainError):
+    status_code = 404
+    code = "user_not_found"
+    message = "کاربر مورد نظر یافت نشد."
+
+
+class InvalidStatusReason(DomainError):
+    status_code = 422
+    code = "invalid_status_reason"
+    message = "دلیل تغییر وضعیت باید بین ۳ تا ۵۰۰ کاراکتر باشد."
+
+
+class SelfStatusChange(DomainError):
+    status_code = 422
+    code = "self_status_change"
+    message = "نمی‌توانید وضعیت حساب خود را تغییر دهید."
+
+
+class InvalidRbacChange(DomainError):
+    status_code = 422
+    code = "invalid_role_change"
+    message = "تغییر نقش کاربر مجاز نیست."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

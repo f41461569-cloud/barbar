@@ -1,3 +1,4 @@
+import sqlalchemy as sa
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -10,6 +11,7 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    event,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -151,6 +153,24 @@ class Booking(Base):
     )
 
 
+@event.listens_for(User, "after_insert")
+def _assign_primary_role(_mapper, connection, target: User) -> None:
+    """Every new user gets a ``user_roles`` row for the primary role (ADR 012)."""
+
+    role_id = connection.execute(
+        sa.select(Role.__table__.c.id).where(Role.__table__.c.code == target.role.value)
+    ).scalar()
+    if role_id is None:
+        return
+    connection.execute(
+        UserRoleAssignment.__table__.insert().values(
+            user_id=target.id,
+            role_id=role_id,
+            assigned_at=datetime.utcnow(),
+        )
+    )
+
+
 class DriverDocument(Base):
     """One active license or national-ID row per driver (ADR 006)."""
 
@@ -214,6 +234,76 @@ class SystemLog(Base):
         # Latest-five ordering of the activity feed.
         Index("ix_system_logs_created_at", "created_at"),
     )
+
+
+class Role(Base):
+    """Assignable role (ADR 012). ``users.role`` stays the primary role."""
+
+    __tablename__ = "roles"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    title_fa: Mapped[str] = mapped_column(String(50))
+    description: Mapped[str] = mapped_column(String(200), nullable=True)
+    is_public_registrable: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class Permission(Base):
+    """Fine-grained operation permission (``cargo:book``)."""
+
+    __tablename__ = "permissions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(60), unique=True, index=True)
+    module: Mapped[str] = mapped_column(String(30), index=True)
+    title_fa: Mapped[str] = mapped_column(String(100))
+
+
+class UserRoleAssignment(Base):
+    """Many-to-many ``user_roles`` row (ADR 012)."""
+
+    __tablename__ = "user_roles"
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    role_id: Mapped[int] = mapped_column(
+        ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True
+    )
+    assigned_by_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    assigned_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    __table_args__ = (Index("ix_user_roles_role_id", "role_id"),)
+
+
+class RolePermission(Base):
+    """Many-to-many ``role_permissions`` row (ADR 012)."""
+
+    __tablename__ = "role_permissions"
+    role_id: Mapped[int] = mapped_column(
+        ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True
+    )
+    permission_id: Mapped[int] = mapped_column(
+        ForeignKey("permissions.id", ondelete="CASCADE"), primary_key=True
+    )
+    granted_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class UserSession(Base):
+    """One row per issued JWT so an admin can revoke access (ADR 012, D9)."""
+
+    __tablename__ = "user_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    token_jti: Mapped[str] = mapped_column(String(64), unique=True)
+    ip_address: Mapped[str] = mapped_column(String(60), nullable=True)
+    user_agent: Mapped[str] = mapped_column(String(300), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
 class Complaint(Base):

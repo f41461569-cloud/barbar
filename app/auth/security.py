@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models import User
+from app.models import User, UserSession
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -24,6 +25,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 def create_access_token(data: dict, expires_minutes: int = 60) -> str:
     to_encode: dict[str, Any] = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(minutes=expires_minutes)
+    to_encode.setdefault("jti", uuid.uuid4().hex)
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
@@ -61,4 +63,30 @@ def get_optional_current_user(
         user_id = int(payload.get("sub", ""))
     except (TypeError, ValueError):
         return None
-    return db.get(User, user_id)
+
+    if token_is_revoked(db, payload.get("jti")):
+        return None
+
+    user = db.get(User, user_id)
+    if user is not None and not user.is_active:
+        return None
+    if user is not None:
+        from app.auth.permissions import permissions_for
+
+        user._permissions = permissions_for(db, user)
+    return user
+
+
+def token_is_revoked(db: Session, jti: str | None) -> bool:
+    """A token with a session row is valid only while that row is live."""
+
+    if not jti:
+        return False
+    session = (
+        db.query(UserSession).filter(UserSession.token_jti == jti).one_or_none()
+    )
+    if session is None:
+        return False
+    if session.revoked_at is not None:
+        return True
+    return session.expires_at <= datetime.utcnow()

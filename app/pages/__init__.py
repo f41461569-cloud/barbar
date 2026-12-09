@@ -6,9 +6,12 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
+from app.auth.permissions import has_permission
 from app.models import User
 
 templates = Jinja2Templates(directory="templates")
+# Menu and action visibility follows the permission matrix (ADR 012).
+templates.env.globals["has_permission"] = has_permission
 
 # Query values are never echoed: fixed tokens map to server-side strings.
 FLASH_MESSAGES = {
@@ -16,6 +19,8 @@ FLASH_MESSAGES = {
     "reviewed": "وضعیت مدرک به‌روزرسانی شد.",
     "created": "بار جدید ثبت شد.",
     "booked": "بار با موفقیت رزرو شد.",
+    "user_status": "وضعیت حساب کاربر به‌روزرسانی شد.",
+    "user_roles": "نقش‌های کاربر به‌روزرسانی شد.",
 }
 
 

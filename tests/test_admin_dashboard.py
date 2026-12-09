@@ -316,8 +316,12 @@ def test_admin_sidebar_nav_items_and_active_state():
     assert 'href="/dashboard"' in _nav_item(body, "dashboard")
     assert 'href="/cargos?status=all"' in _nav_item(body, "cargos")
 
+    # Phase 2 of PLAN-professor-checklist: user management is a real page now.
+    users_item = _nav_item(body, "users")
+    assert 'href="/admin/users"' in users_item
+    assert "data-future-route" not in users_item
+
     placeholders = {
-        "users": "/admin/users",
         "drivers": "/admin/drivers",
         "companies": "/admin/companies",
         "reports": "/admin/reports",
@@ -1052,6 +1056,7 @@ def test_quick_management_has_six_tiles_two_real():
     expected = [
         ("documents", "بررسی مدارک", "/admin/documents"),
         ("cargos", "مدیریت بارها", "/cargos?status=all"),
+        ("users", "مدیریت کاربران", "/admin/users"),
     ]
     for key, label, href in expected:
         tile = re.search(rf"<a[^>]*data-quick-action=\"{key}\"[^>]*>.*?</a>", section, re.DOTALL)
@@ -1061,7 +1066,6 @@ def test_quick_management_has_six_tiles_two_real():
         assert "data-future-route" not in tile.group(0), key
 
     for key, route in (
-        ("users", "/admin/users"),
         ("drivers", "/admin/drivers"),
         ("companies", "/admin/companies"),
         ("reports", "/admin/reports"),

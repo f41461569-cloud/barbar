@@ -56,7 +56,7 @@
 
 ---
 
-## فاز ۳ — رانندگان، شرکت‌ها و ناوگان
+## فاز ۳ — رانندگان، شرکت‌ها و ناوگان — ✅ انجام شد
 
 **تست‌ها:** `tests/test_admin_drivers.py`, `tests/test_admin_companies.py`
 - لیست رانندگان + جست‌وجو (نام/پلاک/گواهینامه) + فیلتر ناوگان + شمارش سفر فعال
@@ -148,7 +148,10 @@
 | PostgreSQL | **اجرا نشد**: نصب محلی `pgsql/` هنگام هر اتصال با `0xC0000142` کرش می‌کند |
 | فایل‌های جدید | `app/auth/permissions.py`, `app/services/rbac_service.py`, `app/services/user_admin_service.py`, `app/pages/admin_users.py`, `templates/admin/users.html`, `alembic/versions/9c1d4f7a2b55_…py` |
 | فایل‌های تغییر‌یافته | `app/models.py` (۵ جدول + event نقش اصلی), `app/auth/security.py` (jti + ابطال نشست), `app/auth/routes.py` (ثبت نشست + ابطال در خروج), `app/pages/__init__.py` (global `has_permission` + پیام‌های flash), `app/main.py` (روتر), `templates/admin/_sidebar.html` (لینک واقعی + `active_key`), `templates/admin/_quick_management.html` |
-| تست‌های به‌روزشده | `tests/test_admin_dashboard.py` (آیتم «مدیریت کاربران» دیگر placeholder نیست) |
+| تست‌های به‌روزشده | `tests/test_admin_dashboard.py` (آیتم‌های «مدیریت کاربران»، «رانندگان» و «شرکت‌ها» دیگر placeholder نیستند) |
+| فاز ۳ — تست‌ها | `tests/test_admin_drivers.py` + `tests/test_admin_companies.py` → **28 passed** |
+| فاز ۳ — مایگریشن | `b7e2c8a41d90`؛ backfill: ۱۶ پروفایل راننده، ۸۹ پروفایل شرکت، ۰ خودرو |
+| فاز ۳ — فایل‌های جدید | `app/services/fleet_service.py`, `app/services/driver_admin_service.py`, `app/services/company_admin_service.py`, `app/pages/admin_drivers.py`, `app/pages/admin_companies.py`, `templates/admin/drivers.html`, `templates/admin/companies.html`, `templates/admin/company_detail.html`, `docs/adr/013-driver-carrier-profiles-and-fleet.md` |
 
 ## معیارهای کیفیت در هر فاز
 

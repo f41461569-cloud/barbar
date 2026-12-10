@@ -321,9 +321,13 @@ def test_admin_sidebar_nav_items_and_active_state():
     assert 'href="/admin/users"' in users_item
     assert "data-future-route" not in users_item
 
+    # Phase 3: drivers and companies are real pages now.
+    for key, route in (("drivers", "/admin/drivers"), ("companies", "/admin/companies")):
+        item = _nav_item(body, key)
+        assert f'href="{route}"' in item, key
+        assert "data-future-route" not in item, key
+
     placeholders = {
-        "drivers": "/admin/drivers",
-        "companies": "/admin/companies",
         "reports": "/admin/reports",
         "finance": "/admin/finance",
         "complaints_support": "/admin/complaints",
@@ -1057,6 +1061,8 @@ def test_quick_management_has_six_tiles_two_real():
         ("documents", "بررسی مدارک", "/admin/documents"),
         ("cargos", "مدیریت بارها", "/cargos?status=all"),
         ("users", "مدیریت کاربران", "/admin/users"),
+        ("drivers", "مدیریت رانندگان", "/admin/drivers"),
+        ("companies", "مدیریت شرکت‌ها", "/admin/companies"),
     ]
     for key, label, href in expected:
         tile = re.search(rf"<a[^>]*data-quick-action=\"{key}\"[^>]*>.*?</a>", section, re.DOTALL)
@@ -1066,8 +1072,6 @@ def test_quick_management_has_six_tiles_two_real():
         assert "data-future-route" not in tile.group(0), key
 
     for key, route in (
-        ("drivers", "/admin/drivers"),
-        ("companies", "/admin/companies"),
         ("reports", "/admin/reports"),
     ):
         tile = re.search(rf"<a[^>]*data-quick-action=\"{key}\"[^>]*>.*?</a>", section, re.DOTALL)

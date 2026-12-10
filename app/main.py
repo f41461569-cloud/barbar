@@ -18,6 +18,8 @@ from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.pages.admin import router as admin_page_router
+from app.pages.admin_companies import router as admin_companies_router
+from app.pages.admin_drivers import router as admin_drivers_router
 from app.pages.admin_users import router as admin_users_router
 from app.pages.admin_dashboard import render_admin_dashboard
 from app.pages.cargos import router as cargo_page_router
@@ -39,6 +41,8 @@ app.include_router(cargo_router)
 app.include_router(document_page_router)
 app.include_router(admin_page_router)
 app.include_router(admin_users_router)
+app.include_router(admin_drivers_router)
+app.include_router(admin_companies_router)
 app.include_router(shipper_page_router)
 app.include_router(cargo_page_router)
 

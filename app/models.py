@@ -210,6 +210,80 @@ class DriverDocument(Base):
     )
 
 
+class DriverProfile(Base):
+    """Driver-specific profile (ADR 013). Mirrors the legacy ``users`` columns."""
+
+    __tablename__ = "driver_profiles"
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    national_id: Mapped[str] = mapped_column(String(10), nullable=True)
+    license_number: Mapped[str] = mapped_column(String(30), nullable=True)
+    truck_type: Mapped[str] = mapped_column(String(20), nullable=True)
+    plate_number: Mapped[str] = mapped_column(String(20), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+
+
+class CarrierProfile(Base):
+    """Carrier company profile (ADR 013).
+
+    ``company_reg_number`` is nullable because legacy carrier accounts were
+    created before the field existed; the admin page fills it in.
+    """
+
+    __tablename__ = "carrier_profiles"
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    national_id: Mapped[str] = mapped_column(String(10), nullable=True)
+    company_name: Mapped[str] = mapped_column(String(200))
+    company_reg_number: Mapped[str] = mapped_column(
+        String(50), nullable=True, unique=True
+    )
+    declared_fleet_size: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+
+
+class FleetVehicle(Base):
+    """One vehicle in a carrier's fleet (ADR 013)."""
+
+    __tablename__ = "fleet_vehicles"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    carrier_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    driver_name: Mapped[str] = mapped_column(String(100))
+    driver_phone: Mapped[str] = mapped_column(String(20))
+    plate_number: Mapped[str] = mapped_column(String(20))
+    truck_type: Mapped[str] = mapped_column(String(20))
+    capacity_kg: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(
+        String(20), default="available", server_default="available"
+    )
+    current_location: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+    __table_args__ = (
+        UniqueConstraint("carrier_id", "plate_number", name="uq_fleet_carrier_plate"),
+        CheckConstraint(
+            "capacity_kg > 0 AND capacity_kg <= 60000",
+            name="ck_fleet_capacity",
+        ),
+        CheckConstraint(
+            "status IN ('available', 'on_trip', 'maintenance')",
+            name="ck_fleet_status",
+        ),
+        Index("ix_fleet_carrier_status", "carrier_id", "status"),
+    )
+
+
 class SystemLog(Base):
     """Read-only activity log for the admin dashboard feed (ADR 011).
 

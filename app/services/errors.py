@@ -121,6 +121,42 @@ class InvalidRbacChange(DomainError):
     message = "تغییر نقش کاربر مجاز نیست."
 
 
+class CompanyNotFound(DomainError):
+    status_code = 404
+    code = "company_not_found"
+    message = "شرکت باربری مورد نظر یافت نشد."
+
+
+class DuplicateRegNumber(DomainError):
+    status_code = 409
+    code = "duplicate_reg_number"
+    message = "این شماره پروانه قبلاً برای شرکت دیگری ثبت شده است."
+
+
+class InvalidRegNumber(DomainError):
+    status_code = 422
+    code = "invalid_reg_number"
+    message = "شماره پروانه باید بین ۳ تا ۵۰ کاراکتر باشد."
+
+
+class VehicleNotFound(DomainError):
+    status_code = 404
+    code = "vehicle_not_found"
+    message = "خودروی ناوگان مورد نظر یافت نشد."
+
+
+class DuplicatePlate(DomainError):
+    status_code = 409
+    code = "duplicate_plate"
+    message = "این پلاک قبلاً در ناوگان این شرکت ثبت شده است."
+
+
+class InvalidVehicleData(DomainError):
+    status_code = 422
+    code = "invalid_vehicle_data"
+    message = "اطلاعات خودرو معتبر نیست."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

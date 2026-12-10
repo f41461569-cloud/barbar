@@ -1,0 +1,56 @@
+<header class="sticky top-0 z-30 border-b border-white/10 bg-[#0a192f]">
+  <div class="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3">
+    <div data-brand="smart-freight" class="flex shrink-0 items-center gap-2 text-white">
+      <svg class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 16V6a1 1 0 0 1 1-1h9v11"></path>
+        <path d="M13 9h4l4 4v3h-8"></path>
+        <circle cx="7" cy="17" r="2"></circle>
+        <circle cx="17" cy="17" r="2"></circle>
+      </svg>
+      <span class="hidden text-base font-bold sm:inline">باربر هوشمند</span>
+    </div>
+
+    <div class="flex min-w-0 flex-1 items-center gap-2">
+      <span data-avatar aria-hidden="true"
+            class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#fbbf24] text-sm font-bold text-[#0a192f]">{{ initials }}</span>
+      <span class="min-w-0">
+        <h1 class="truncate text-sm font-bold text-white">{{ current_user.name }}</h1>
+        <span data-rider-status="{{ status_state }}"
+              class="mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium
+                     {% if status_state == 'verified' %}border border-blue-200 bg-blue-50 text-blue-700{% else %}border border-amber-200 bg-amber-50 text-amber-800{% endif %}">
+          {{ status_label }}
+        </span>
+      </span>
+    </div>
+
+    <a href="/driver/documents" data-notification-bell
+       data-attention-count="{{ attention_count_fa }}"
+       aria-label="پیگیری مدارک و اطلاع‌رسانی‌ها"
+       class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path>
+        <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+      </svg>
+      {% if attention_count %}
+      <span data-attention-badge aria-hidden="true"
+            class="absolute -left-0.5 -top-0.5 min-w-[18px] rounded-full bg-[#fbbf24] px-1 text-center text-[11px] font-bold leading-[18px] text-[#0a192f]">
+        {{ attention_count_fa }}
+      </span>
+      {% endif %}
+    </a>
+
+    <form method="post" action="/auth/logout" class="shrink-0">
+      <button type="submit" aria-label="خروج"
+              class="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a192f] motion-reduce:transition-none">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <path d="m16 17 5-5-5-5"></path>
+          <path d="M21 12H9"></path>
+        </svg>
+      </button>
+    </form>
+  </div>
+</header>

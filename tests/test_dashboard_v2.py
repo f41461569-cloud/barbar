@@ -251,27 +251,57 @@ def test_current_trip_empty_state():
 
 
 def test_bottom_nav_items_and_active_state():
+    """D9: the shared five-item nav replaces the centre search circle."""
+
     body = _dashboard(make_user("driver"))
 
     assert "data-bottom-nav" in body
     assert body.count("data-nav=") == 5
-    for key in ("home", "cargos", "search", "reports", "profile"):
-        assert f'data-nav="{key}"' in body, key
-    for label in ("خانه", "بارها", "جستجو", "گزارش‌ها", "پروفایل"):
-        assert label in body, label
+    for key, label in (
+        ("home", "خانه"),
+        ("cargos", "بارهای موجود"),
+        ("trips", "سفرهای من"),
+        ("reports", "گزارش‌ها"),
+        ("settings", "تنظیمات"),
+    ):
+        block = _nav_block(body, key)
+        assert label in block, key
 
-    assert 'data-nav="home"' in body
+    # The centre search circle is gone (D9).
+    assert 'data-nav="search"' not in body
+    assert "rounded-full" not in _nav_block(body, "cargos")
+
     home = _nav_block(body, "home")
     assert 'aria-current="page"' in home
     assert 'href="/dashboard"' in home
 
-    search = _nav_block(body, "search")
-    assert "rounded-full" in search
-    assert "bg-[#fbbf24]" in search
-    assert 'href="/cargos"' in search
+    assert 'href="/cargos"' in _nav_block(body, "cargos")
+    assert 'aria-current="page"' not in _nav_block(body, "cargos")
+    assert 'href="/cargos?tab=trips"' in _nav_block(body, "trips")
 
-    for key, route in (("reports", "/driver/reports"), ("profile", "/driver/profile")):
+    for key, route in (("reports", "/driver/reports"), ("settings", "/driver/settings")):
         assert f'data-future-route="{route}"' in _nav_block(body, key), key
+
+
+def test_bottom_nav_uses_the_shared_include_markup():
+    """Both driver screens must render the same nav markup (phase 4)."""
+
+    driver = make_user("driver")
+    dashboard = _dashboard(driver)
+    cargos = client_for(driver).get("/cargos").text
+
+    def _nav(body: str) -> str:
+        start = body.index("data-bottom-nav")
+        end = body.index("</nav>", start)
+        return body[start:end]
+
+    dashboard_nav = _nav(dashboard)
+    cargos_nav = _nav(cargos)
+    for key in ("home", "cargos", "trips", "reports", "settings"):
+        assert f'data-nav="{key}"' in dashboard_nav, key
+        assert f'data-nav="{key}"' in cargos_nav, key
+    assert 'aria-current="page"' in _nav_block(dashboard, "home")
+    assert 'aria-current="page"' in _nav_block(cargos, "cargos")
 
 
 def test_driver_dashboard_has_no_violet_or_legacy_tokens():

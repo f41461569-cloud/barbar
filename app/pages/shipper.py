@@ -19,7 +19,16 @@ from app.services.cargo_service import create_cargo
 router = APIRouter(tags=["pages"])
 
 STATUS_LABELS = {"available": "آماده رزرو", "booked": "رزرو شده"}
-FORM_FIELDS = ("title", "origin", "destination", "weight_kg", "price")
+FORM_FIELDS = ("title", "origin", "destination", "weight_kg", "price", "cargo_type")
+CARGO_TYPE_OPTIONS = (
+    ("", "انتخاب نشده (اختیاری)"),
+    ("general", "عمومی"),
+    ("perishable", "فاسدشدنی"),
+    ("fragile", "شکستنی"),
+    ("bulk", "فله"),
+    ("hazardous", "خطرناک"),
+    ("heavy", "بار سنگین"),
+)
 
 
 def _own_cargos(db: Session, shipper_id: int) -> list[Cargo]:
@@ -48,6 +57,7 @@ def _render_new(
         error=error,
         values=values or {field: "" for field in FORM_FIELDS},
         errors=errors or {},
+        cargo_type_options=CARGO_TYPE_OPTIONS,
     )
 
 
@@ -85,6 +95,7 @@ def shipper_cargo_create_page(
     destination: Annotated[str, Form()] = "",
     weight_kg: Annotated[str, Form()] = "",
     price: Annotated[str, Form()] = "",
+    cargo_type: Annotated[str, Form()] = "",
     user: User = Depends(require_shipper),
     db: Session = Depends(get_db),
 ):
@@ -94,6 +105,7 @@ def shipper_cargo_create_page(
         "destination": destination,
         "weight_kg": weight_kg,
         "price": price,
+        "cargo_type": cargo_type,
     }
 
     try:
@@ -103,6 +115,7 @@ def shipper_cargo_create_page(
             destination=destination,
             weight_kg=weight_kg,
             price=price,
+            cargo_type=cargo_type or None,
         )
     except ValidationError as exc:
         errors = {

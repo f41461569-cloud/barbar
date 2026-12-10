@@ -104,11 +104,19 @@ class Cargo(Base):
     destination: Mapped[str] = mapped_column(String(200))
     price: Mapped[float] = mapped_column(Float)
     status: Mapped[str] = mapped_column(String(50), default="available")
+    # ADR 014: optional cargo type. NULL means "not stated" and renders as «بار عمومی».
+    cargo_type: Mapped[str] = mapped_column(String(20), nullable=True)
+    # ADR 014: nullable on purpose. Legacy rows keep NULL until a timestamp is known;
+    # the migration never invents a date.
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
     __table_args__ = (
         # Dashboard v2 counts available cargos on every load (ADR 008).
         Index("ix_cargos_status", "status"),
         # Shipper dashboard v2 scopes every count to one shipper (ADR 009).
         Index("ix_cargos_shipper_status", "shipper_id", "status"),
+        # Cargo list v2: "available and not expired" (ADR 014).
+        Index("ix_cargos_status_expires", "status", "expires_at"),
     )
 
 

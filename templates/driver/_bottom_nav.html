@@ -1,0 +1,55 @@
+{# Five items, no centre search circle (SPEC-cargo-list-v2 D9). #}
+{% set items = [
+  ("home", "خانه", "/dashboard", false),
+  ("cargos", "بارهای موجود", "/cargos", false),
+  ("trips", "سفرهای من", "/cargos?tab=trips", false),
+  ("reports", "گزارش‌ها", "#", true),
+  ("settings", "تنظیمات", "#", true)
+] %}
+<nav data-bottom-nav aria-label="ناوبری پایین"
+     class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+  <div class="mx-auto flex max-w-3xl items-end justify-around px-2">
+    {% for key, label, href, future in items %}
+    <a href="{{ href }}" data-nav="{{ key }}"
+       {% if future %}data-future-route="/driver/{{ key }}"{% endif %}
+       {% if active_nav == key %}aria-current="page"{% endif %}
+       class="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 pb-2 pt-1 text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24]
+              {% if active_nav == key %}border-t-2 border-[#fbbf24] text-[#0a192f]{% else %}text-slate-400 hover:text-[#0a192f]{% endif %}">
+      {% if key == "home" %}
+      <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"></path>
+      </svg>
+      {% elif key == "cargos" %}
+      <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7Z"></path>
+        <path d="m3 8.5 9 5 9-5"></path>
+      </svg>
+      {% elif key == "trips" %}
+      <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12h18"></path>
+        <path d="m7 8-4 4 4 4"></path>
+        <path d="m17 8 4 4-4 4"></path>
+      </svg>
+      {% elif key == "reports" %}
+      <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 20V10"></path>
+        <path d="M10 20V4"></path>
+        <path d="M16 20v-7"></path>
+        <path d="M22 20H2"></path>
+      </svg>
+      {% else %}
+      <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path>
+      </svg>
+      {% endif %}
+      <span>{{ label }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</nav>

@@ -151,13 +151,19 @@ too: `status IN ('pending', 'rejected')` → range 0–2. No fake number, no new
 
 ### D8 — Bottom navigation targets
 
+**Amended by `SPEC-cargo-list-v2` D9 (2026-12-09).** The centre yellow search circle is removed. Both
+driver screens share `templates/driver/_bottom_nav.html`:
+
 | Slot | Label | `href` | Real? |
 |---|---|---|---|
-| 1 | خانه | `/dashboard` | yes, `aria-current="page"` |
-| 2 | بارها | `/cargos` | yes |
-| 3 (prominent yellow circle) | جستجو | `/cargos` | yes — the cargo list carries the filters/search UI |
+| 1 | خانه | `/dashboard` | yes, `aria-current="page"` on the dashboard |
+| 2 | بارهای موجود | `/cargos` | yes |
+| 3 | سفرهای من | `/cargos?tab=trips` | yes — the trips tab of the cargo list |
 | 4 | گزارش‌ها | `#` + `data-future-route="/driver/reports"` | no |
-| 5 | پروفایل | `#` + `data-future-route="/driver/profile"` | no |
+| 5 | تنظیمات | `#` + `data-future-route="/driver/settings"` | no |
+
+The former 5th item «پروفایل» (`/driver/profile`) is no longer in the nav; the quick-services grid still
+links the profile-style tiles.
 
 Placeholders follow the v1 convention (`href="#"` + `data-future-route`), are keyboard reachable and
 announce their visible text; they never fake a success state.
@@ -320,9 +326,9 @@ text-slate-700`, whole tile is the link (`h-full`, min 44 px). Items and targets
 - Inner `mx-auto flex max-w-3xl items-end justify-around px-2`.
 - Each item: 56 px min height, icon 22 px + `text-[10px]` label; active (`خانه` on this page) is
   `text-[#0a192f]` with a 2 px yellow top bar and `aria-current="page"`; inactive `text-slate-400`.
-- Center «جستجو»: yellow circle `-mt-5 h-14 w-14 rounded-full bg-[#fbbf24] shadow-lg ring-4
-  ring-[#f3f4f6]` with a navy search icon and the label below the circle. Accessible name «جستجو» from the
-  label text; the circle is inside the same `<a href="/cargos">`.
+- **Amended by `SPEC-cargo-list-v2` D9:** no centre circle. Five equal items: خانه، بارهای موجود،
+  سفرهای من، گزارش‌ها، تنظیمات. Both driver screens render the same include
+  (`templates/driver/_bottom_nav.html`) with `active_nav` = `home` or `cargos`.
 - Main content reserves `pb-28` so the bar never covers the last tile.
 
 ## 10. Data and queries

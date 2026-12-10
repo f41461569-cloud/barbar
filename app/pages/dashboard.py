@@ -129,5 +129,7 @@ def render_driver_dashboard(request: Request, user: User, db: Session):
         request,
         "driver/dashboard.html",
         user,
+        # Shared bottom nav (SPEC-cargo-list-v2 D9).
+        active_nav="home",
         **driver_dashboard_context(user, db),
     )

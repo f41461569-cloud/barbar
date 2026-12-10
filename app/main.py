@@ -6,6 +6,7 @@ if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
@@ -33,6 +34,11 @@ app = FastAPI(title="Smart Freight API")
 templates = Jinja2Templates(directory="templates")
 
 Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+
+# Static assets (city images for the driver cargo cards, ADR 014 / D5).
+STATIC_DIR = Path("static")
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 app.include_router(booking_router)
 app.include_router(auth_router)

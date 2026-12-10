@@ -1,7 +1,9 @@
 from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from datetime import datetime
+
+from app.auth.normalization import CARGO_TYPES
 
 
 class BookingCreate(BaseModel):
@@ -72,9 +74,23 @@ class CargoCreate(BaseModel):
     destination: CargoPlace
     weight_kg: float = Field(ge=1, le=40_000, allow_inf_nan=False)
     price: float = Field(ge=1, le=1_000_000_000_000, allow_inf_nan=False)
+    # ADR 014: optional; empty text becomes NULL ("not stated").
+    cargo_type: Optional[str] = None
 
     # `shipper_id` and `status` are server-controlled; anything extra is ignored.
     model_config = ConfigDict(extra="ignore")
+
+    @field_validator("cargo_type")
+    @classmethod
+    def _known_cargo_type(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        clean = value.strip().lower()
+        if not clean:
+            return None
+        if clean not in CARGO_TYPES:
+            raise ValueError("نوع بار معتبر نیست.")
+        return clean
 
 
 class CargoResponse(BaseModel):

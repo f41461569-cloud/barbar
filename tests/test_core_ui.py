@@ -367,19 +367,20 @@ def test_cargos_page_applies_filters(upload_dir):
         shipper=shipper, origin=f"Origin {marker}", title=f"Other {marker}"
     )
 
+    # The driver view is the v2 card list (SPEC-cargo-list-v2).
     body = client_for(make_user("driver")).get(
-        "/cargos", params={"origin": marker, "min_weight": 2000}
+        "/cargos", params={"q": marker, "min_weight": 2000, "page_size": 100}
     ).text
 
     # Both default fixtures weigh 1000 kg, so the weight filter excludes both.
-    assert f'data-cargo-id="{match.id}"' not in body
-    assert f'data-cargo-id="{other.id}"' not in body
+    assert f'data-cargo-card="{match.id}"' not in body
+    assert f'data-cargo-card="{other.id}"' not in body
 
     body = client_for(make_user("driver")).get(
-        "/cargos", params={"origin": marker, "max_weight": 1000}
+        "/cargos", params={"q": marker, "max_weight": 1000, "page_size": 100}
     ).text
-    assert f'data-cargo-id="{match.id}"' in body
-    assert f'data-cargo-id="{other.id}"' in body
+    assert f'data-cargo-card="{match.id}"' in body
+    assert f'data-cargo-card="{other.id}"' in body
 
 
 def test_unverified_driver_gets_notice_instead_of_book_action(upload_dir):
@@ -387,7 +388,7 @@ def test_unverified_driver_gets_notice_instead_of_book_action(upload_dir):
     driver = make_user("driver")
 
     body = client_for(driver).get(
-        "/cargos", params={"origin": cargo.origin}
+        "/cargos", params={"q": cargo.origin, "page_size": 100}
     ).text
 
     assert "برای رزرو بار، ابتدا مدارک شما باید تأیید شود." in body
@@ -400,11 +401,11 @@ def test_verified_driver_sees_book_action(upload_dir):
     driver = make_verified_driver()
 
     body = client_for(driver).get(
-        "/cargos", params={"origin": cargo.origin}
+        "/cargos", params={"q": cargo.origin, "page_size": 100}
     ).text
 
     assert f'action="/cargos/{cargo.id}/book"' in body
-    assert "رزرو" in body
+    assert "قبول بار" in body
 
 
 # --------------------------------------------------------------------------- #

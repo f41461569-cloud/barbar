@@ -68,6 +68,18 @@
     {% if errors.get('price') %}<p class="mt-1 text-xs text-red-700">{{ errors.price }}</p>{% endif %}
   </div>
 
+  <div>
+    <label for="cargo_type" class="mb-1 block text-sm font-medium text-gray-700">نوع بار (اختیاری)</label>
+    <select id="cargo_type" name="cargo_type"
+            {% if errors.get('cargo_type') %}aria-invalid="true"{% endif %}
+            class="{{ input_class }}">
+      {% for value, label in cargo_type_options %}
+      <option value="{{ value }}" {% if values.cargo_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.get('cargo_type') %}<p class="mt-1 text-xs text-red-700">{{ errors.cargo_type }}</p>{% endif %}
+  </div>
+
   <div class="sm:col-span-2">
     <button type="submit"
             class="inline-flex w-full items-center justify-center rounded-xl bg-[#fbbf24] px-4 py-3 text-base font-bold text-gray-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24] focus-visible:ring-offset-2 focus-visible:ring-offset-white active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none sm:w-auto">

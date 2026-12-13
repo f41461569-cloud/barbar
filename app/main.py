@@ -27,6 +27,8 @@ from app.pages.admin_users import router as admin_users_router
 from app.pages.admin_dashboard import render_admin_dashboard
 from app.pages.admin_finance import router as admin_finance_router
 from app.pages.admin_reports import router as admin_reports_router
+from app.pages.carrier import render_carrier_dashboard
+from app.pages.carrier import router as carrier_page_router
 from app.pages.cargos import router as cargo_page_router
 from app.pages.dashboard import render_driver_dashboard
 from app.pages.documents import router as document_page_router
@@ -57,6 +59,7 @@ app.include_router(admin_companies_router)
 app.include_router(admin_complaints_router)
 app.include_router(admin_finance_router)
 app.include_router(admin_reports_router)
+app.include_router(carrier_page_router)
 app.include_router(support_page_router)
 app.include_router(shipper_page_router)
 app.include_router(cargo_page_router)
@@ -116,10 +119,13 @@ def dashboard(
     if current_user is not None and current_user.role.value == "shipper":
         return render_shipper_dashboard(request, current_user, db)
 
-    # Admin dashboard (SPEC-admin-dashboard D1): same path and status code; carrier
-    # and anonymous visitors keep the v1 page.
+    # Admin dashboard (SPEC-admin-dashboard D1): same path and status code.
     if current_user is not None and current_user.role.value == "admin":
         return render_admin_dashboard(request, current_user, db)
+
+    # Carrier panel (SPEC-carrier-panel C1): the company dashboard replaces v1.
+    if current_user is not None and current_user.role.value == "carrier":
+        return render_carrier_dashboard(request, current_user, db)
 
     return _role_landing_page(request, current_user)
 
@@ -166,7 +172,7 @@ def carrier_dashboard(
     current_user: User = Depends(require_role("carrier")),
     db: Session = Depends(get_db),
 ):
-    return _role_landing_page(request, current_user)
+    return render_carrier_dashboard(request, current_user, db)
 
 
 @app.get("/admin/dashboard", response_class=HTMLResponse)

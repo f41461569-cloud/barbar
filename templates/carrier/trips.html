@@ -1,0 +1,75 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}سفرهای شرکت — {{ company.name }}{% endblock %}
+
+{% block sidebar %}{% include "carrier/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<section data-carrier-trips class="space-y-5">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-[#0a192f] lg:text-2xl">سفرهای شرکت</h1>
+      <p class="mt-1 text-sm text-slate-500">رزروهای ثبت‌شده به نام این شرکت</p>
+    </div>
+    <a href="/cargos"
+       class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#0a192f] hover:bg-slate-50">بازار بار</a>
+  </header>
+
+  <form method="get" action="/carrier/trips"
+        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">وضعیت سفر</span>
+        <select name="status" class="h-11 w-48 rounded-xl border border-slate-300 px-3">
+          {% for value, label in status_options %}
+          <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" data-guard
+              class="h-11 rounded-xl bg-[#fbbf24] px-4 text-sm font-bold text-[#0a192f] hover:bg-amber-300">اعمال فیلتر</button>
+      <a href="/carrier/trips"
+         class="h-11 rounded-xl border border-slate-200 px-3 text-sm font-bold leading-[2.6rem] text-slate-600 hover:bg-slate-50">بازنشانی</a>
+    </div>
+  </form>
+
+  {% if rows %}
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-right text-sm">
+      <caption class="sr-only">سفرهای شرکت باربری</caption>
+      <thead class="bg-slate-50 text-xs text-slate-500">
+        <tr>
+          <th class="px-3 py-2 font-bold">بار و مسیر</th>
+          <th class="px-3 py-2 font-bold">وزن</th>
+          <th class="px-3 py-2 font-bold">کرایه</th>
+          <th class="px-3 py-2 font-bold">وضعیت</th>
+          <th class="px-3 py-2 font-bold">تاریخ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for row in rows %}
+        <tr data-trip-row="{{ row.id }}">
+          <td class="px-3 py-3">
+            <p class="font-bold text-[#0a192f]">{{ row.title }}</p>
+            <p class="text-xs text-slate-500">{{ row.origin }} ← {{ row.destination }}</p>
+          </td>
+          <td class="px-3 py-3 text-xs tabular-nums text-slate-600">{{ row.weight }} کیلوگرم</td>
+          <td class="px-3 py-3 tabular-nums text-slate-700">{{ row.price }}</td>
+          <td class="px-3 py-3">
+            <span data-trip-status="{{ row.status }}"
+                  class="rounded-lg px-2 py-1 text-xs font-bold {% if row.status == 'completed' %}bg-emerald-50 text-emerald-700{% elif row.status == 'cancelled' %}bg-red-50 text-red-700{% else %}bg-amber-50 text-amber-700{% endif %}">{{ row.status_label }}</span>
+          </td>
+          <td class="px-3 py-3 text-xs tabular-nums text-slate-600">{{ row.date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div data-trips-empty="1"
+       class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm font-bold text-slate-700">
+    هنوز سفری برای این شرکت ثبت نشده است. از بازار بار یک بار انتخاب کنید.
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

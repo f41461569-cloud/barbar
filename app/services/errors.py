@@ -193,6 +193,18 @@ class InvalidDateRange(DomainError):
     message = "بازهٔ تاریخ نامعتبر است: تاریخ شروع باید قبل از تاریخ پایان باشد."
 
 
+class VehicleOnTrip(DomainError):
+    status_code = 409
+    code = "vehicle_on_trip"
+    message = "خودروی در حال سفر را نمی‌توان از مسیر خارج کرد؛ ابتدا سفر را کامل کنید."
+
+
+class InvalidCompanyProfile(DomainError):
+    status_code = 422
+    code = "invalid_company_profile"
+    message = "اطلاعات شرکت معتبر نیست."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

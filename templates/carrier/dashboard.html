@@ -1,0 +1,83 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}{{ company.name }} — پنل شرکت باربری{% endblock %}
+
+{% block sidebar %}{% include "carrier/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<section data-carrier-dashboard class="space-y-5">
+  <header data-carrier-header
+          class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span data-avatar
+              class="grid h-12 w-12 place-items-center rounded-2xl bg-[#0a192f] text-sm font-bold text-[#fbbf24]">{{ initials }}</span>
+        <div>
+          <h1 class="text-xl font-bold text-[#0a192f] lg:text-2xl">{{ company.name }}</h1>
+          <p class="mt-1 text-sm text-slate-500">نماینده: {{ company.representative }} · تلفن <span dir="ltr">{{ company.phone }}</span></p>
+        </div>
+      </div>
+      <div class="flex flex-col items-start gap-1 sm:items-end">
+        <span class="inline-flex rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700">شرکت حمل و نقل</span>
+        {% if company.reg_number %}
+        <span class="text-xs text-slate-500" dir="ltr">پروانه: {{ company.reg_number }}</span>
+        {% else %}
+        <span class="text-xs text-amber-700">شماره پروانه ثبت نشده است</span>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p class="text-xs text-slate-500">موجودی کیف پول شرکت</p>
+      <p data-carrier-kpi="wallet" class="mt-1 text-lg font-bold tabular-nums text-[#0a192f]">{{ stats.wallet }}</p>
+      <p class="mt-1 text-xs text-slate-400">درآمد تکمیل‌شده: {{ stats.revenue }}</p>
+    </article>
+    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p class="text-xs text-slate-500">ناوگان آمادهٔ اعزام</p>
+      <p data-carrier-kpi="fleet_ready" class="mt-1 text-2xl font-bold tabular-nums text-[#0a192f]">{{ stats.fleet_ready }}</p>
+      <a href="/carrier/fleet" class="mt-1 inline-block text-xs font-bold text-[#0a192f] hover:underline">مدیریت ناوگان</a>
+    </article>
+    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p class="text-xs text-slate-500">سفرهای فعال ناوگان</p>
+      <p data-carrier-kpi="active_trips" class="mt-1 text-2xl font-bold tabular-nums text-[#0a192f]">{{ stats.active_trips }}</p>
+      <p class="mt-1 text-xs text-slate-400">تحویل‌شده: {{ stats.completed_trips }}</p>
+    </article>
+    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p class="text-xs text-slate-500">بارهای آمادهٔ پذیرش</p>
+      <p data-carrier-kpi="available_cargos" class="mt-1 text-2xl font-bold tabular-nums text-[#0a192f]">{{ stats.available_cargos }}</p>
+      <a href="/cargos" class="mt-1 inline-block text-xs font-bold text-[#0a192f] hover:underline">بازار بار</a>
+    </article>
+  </div>
+
+  <section data-fleet-mix class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-bold text-[#0a192f]">ترکیب ناوگان</h2>
+      <p class="text-xs text-slate-500">کل {{ fleet_total }} خودرو · ظرفیت {{ fleet_capacity }}</p>
+    </div>
+    <div class="mt-3 space-y-3">
+      {% for segment in segments %}
+      <div class="text-xs">
+        <div class="flex items-center justify-between text-slate-600">
+          <span data-fleet-segment="{{ segment.key }}" class="font-bold">{{ segment.count }}</span>
+          <span>{{ segment.label }}</span>
+        </div>
+        <div class="mt-1 h-2 rounded-full bg-slate-100">
+          <div class="h-2 rounded-full {% if segment.key == 'available' %}bg-emerald-500{% elif segment.key == 'on_trip' %}bg-[#fbbf24]{% else %}bg-slate-400{% endif %}"
+               style="width: {{ segment.percent }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <span data-fleet-segment="total" class="sr-only">{{ fleet_total }}</span>
+  </section>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <a href="/carrier/fleet" class="rounded-2xl border border-slate-200 bg-white p-4 text-sm font-bold text-[#0a192f] shadow-sm hover:border-[#fbbf24]">مدیریت ناوگان</a>
+    <a href="/carrier/trips" class="rounded-2xl border border-slate-200 bg-white p-4 text-sm font-bold text-[#0a192f] shadow-sm hover:border-[#fbbf24]">سفرهای شرکت</a>
+    <a href="/carrier/reports" class="rounded-2xl border border-slate-200 bg-white p-4 text-sm font-bold text-[#0a192f] shadow-sm hover:border-[#fbbf24]">گزارش درآمد</a>
+    <a href="/support" class="rounded-2xl border border-slate-200 bg-white p-4 text-sm font-bold text-[#0a192f] shadow-sm hover:border-[#fbbf24]">پشتیبانی</a>
+  </div>
+</section>
+{% endblock %}

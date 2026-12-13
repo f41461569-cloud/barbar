@@ -425,14 +425,14 @@ def test_toman_and_jalali_formatters():
 
 
 def test_non_driver_and_anonymous_keep_v1():
-    # Shipper moved to its own v2 screen (SPEC-shipper-dashboard D13) and admin to the
-    # admin dashboard (SPEC-admin-dashboard D1); carrier keeps v1 and must not gain any
-    # of the v2/admin markers.
+    # Shipper moved to its own v2 screen (SPEC-shipper-dashboard D13), admin to the
+    # admin dashboard (SPEC-admin-dashboard D1) and the carrier to the company panel
+    # (SPEC-carrier-panel C1). None of them gains the driver v2 markers.
     carrier = _dashboard(make_user("carrier"))
     assert "data-wallet-card" not in carrier
     assert "data-bottom-nav" not in carrier
     assert "data-stats-row" not in carrier
-    assert "data-sidebar" not in carrier
+    assert "data-carrier-header" in carrier
     assert "data-admin-header" not in carrier
 
     shipper = _dashboard(make_user("shipper"))

@@ -450,8 +450,10 @@ def test_driver_carrier_admin_anonymous_unchanged():
     assert "data-wallet-card" in driver
     assert "data-sidebar" not in driver
 
+    # Phase 6: the carrier left v1 for the company panel.
     carrier = _dashboard(make_user("carrier"))
-    assert "data-sidebar" not in carrier
+    assert "data-sidebar" in carrier
+    assert "data-carrier-header" in carrier
     assert "data-wallet-card" not in carrier
     assert "data-stats-row" not in carrier
 

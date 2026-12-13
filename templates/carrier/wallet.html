@@ -1,0 +1,54 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}کیف پول شرکت — {{ company.name }}{% endblock %}
+
+{% block sidebar %}{% include "carrier/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<section data-carrier-wallet class="space-y-5">
+  <header>
+    <h1 class="text-xl font-bold text-[#0a192f] lg:text-2xl">کیف پول شرکت</h1>
+    <p class="mt-1 text-sm text-slate-500">موجودی و گردش حساب شرکت باربری</p>
+  </header>
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <p class="text-xs text-slate-500">موجودی قابل برداشت</p>
+    <p data-wallet-balance class="mt-1 text-2xl font-bold tabular-nums text-[#0a192f]">{{ balance }}</p>
+    <p class="mt-2 text-xs text-slate-500">تسویه از پنل مدیریت مالی انجام می‌شود.</p>
+  </div>
+
+  {% if rows %}
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-right text-sm">
+      <thead class="bg-slate-50 text-xs text-slate-500">
+        <tr>
+          <th class="px-3 py-2 font-bold">نوع</th>
+          <th class="px-3 py-2 font-bold">شرح</th>
+          <th class="px-3 py-2 font-bold">مبلغ</th>
+          <th class="px-3 py-2 font-bold">مرجع</th>
+          <th class="px-3 py-2 font-bold">وضعیت</th>
+          <th class="px-3 py-2 font-bold">تاریخ</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for row in rows %}
+        <tr data-wallet-row="{{ row.id }}">
+          <td class="px-3 py-3 text-xs text-slate-700">{{ row.type_label }}</td>
+          <td class="px-3 py-3 text-xs text-slate-600">{{ row.description }}</td>
+          <td class="px-3 py-3 tabular-nums text-slate-700">{{ row.amount }}</td>
+          <td class="px-3 py-3 text-xs text-slate-600" dir="ltr">{{ row.reference }}</td>
+          <td class="px-3 py-3 text-xs text-slate-600">{{ row.status_label }}</td>
+          <td class="px-3 py-3 text-xs tabular-nums text-slate-600">{{ row.date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div data-wallet-empty="1"
+       class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm font-bold text-slate-700">
+    هنوز تراکنشی برای کیف پول شرکت ثبت نشده است.
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

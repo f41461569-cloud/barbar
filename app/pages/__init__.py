@@ -24,11 +24,14 @@ FLASH_MESSAGES = {
     "company_status": "وضعیت شرکت باربری به‌روزرسانی شد.",
     "company_reg": "شماره پروانهٔ شرکت ثبت شد.",
     "vehicle_created": "خودرو به ناوگان اضافه شد.",
+    # Carrier panel redirect token (SPEC-carrier-panel D.2).
+    "vehicle_added": "خودرو به ناوگان اضافه شد.",
     "vehicle_updated": "اطلاعات خودرو به‌روزرسانی شد.",
     "vehicle_deleted": "خودرو از ناوگان حذف شد.",
     "ticket_created": "درخواست پشتیبانی ثبت شد.",
     "ticket_replied": "پاسخ ثبت و وضعیت تیکت به‌روزرسانی شد.",
     "payout_settled": "تسویه ثبت شد و وضعیت تراکنش تکمیل‌شده است.",
+    "profile_saved": "اطلاعات شرکت به‌روزرسانی شد.",
 }
 
 

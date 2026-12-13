@@ -19,6 +19,7 @@ from app.services.errors import (
     Forbidden,
     InvalidVehicleData,
     VehicleNotFound,
+    VehicleOnTrip,
 )
 
 VEHICLE_STATUSES = ("available", "on_trip", "maintenance")
@@ -157,6 +158,15 @@ def update_vehicle(
 ) -> FleetVehicle:
     vehicle = _owned(db, carrier_id=carrier_id, vehicle_id=vehicle_id)
     values = _clean(data, partial=True)
+
+    # A vehicle in transit cannot be sent to the workshop or freed: the trip
+    # must be completed first (SPEC D.2 error case).
+    if (
+        vehicle.status == "on_trip"
+        and "status" in values
+        and values["status"] != "on_trip"
+    ):
+        raise VehicleOnTrip()
 
     if "plate_number" in values and values["plate_number"] != vehicle.plate_number:
         clash = (

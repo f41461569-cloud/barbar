@@ -1220,12 +1220,14 @@ def test_admin_dashboard_isolated_from_other_roles():
     assert "data-quick-links" not in admin
     assert "مدیریت ناوگان" not in admin
 
+    # Phase 6: the carrier has its own company panel (SPEC-carrier-panel C1).
     carrier = _dashboard(make_user("carrier"))
-    assert "data-sidebar" not in carrier
+    assert "data-sidebar" in carrier
+    assert "data-carrier-header" in carrier
     assert "data-stats-row" not in carrier
     assert "data-month-chart" not in carrier
     assert "data-admin-footer" not in carrier
-    assert "مدیریت ناوگان" in carrier
+    assert "ترکیب ناوگان" in carrier
 
     driver = _dashboard(make_user("driver"))
     assert "data-wallet-card" in driver

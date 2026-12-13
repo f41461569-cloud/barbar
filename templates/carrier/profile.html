@@ -1,0 +1,56 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}پروفایل شرکت — {{ company.name }}{% endblock %}
+
+{% block sidebar %}{% include "carrier/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<section data-carrier-profile class="space-y-5">
+  <header>
+    <h1 class="text-xl font-bold text-[#0a192f] lg:text-2xl">پروفایل شرکت</h1>
+    <p class="mt-1 text-sm text-slate-500">مشخصات حقوقی و ارتباطی شرکت باربری</p>
+  </header>
+
+  {% if flash %}
+  <div role="status" data-flash
+       class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{{ flash }}</div>
+  {% endif %}
+  {% if error %}
+  <div role="alert" data-error
+       class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-800">{{ error }}</div>
+  {% endif %}
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm text-sm text-slate-700">
+    <p>شماره پروانه: <span class="font-bold" dir="ltr">{{ company.reg_number or "ثبت نشده" }}</span></p>
+    <p class="mt-1">وضعیت حساب: {% if current_user.is_active %}<span class="font-bold text-emerald-700">فعال</span>{% else %}<span class="font-bold text-red-700">مسدود</span>{% endif %}</p>
+    <p class="mt-1">تاریخ ثبت‌نام: <span class="tabular-nums">{{ created }}</span></p>
+    <p class="mt-2 text-xs text-slate-500">شماره پروانه و کد ملی را فقط مدیر سیستم تغییر می‌دهد.</p>
+  </div>
+
+  <form method="post" action="/carrier/profile"
+        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">نام شرکت</span>
+        <input type="text" name="company_name" value="{{ values.company_name }}" required minlength="2" maxlength="200"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">نام نماینده</span>
+        <input type="text" name="representative" value="{{ values.representative }}" required minlength="2" maxlength="100"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">تعداد ناوگان اعلام‌شده</span>
+        <input type="number" name="declared_fleet_size" value="{{ values.declared_fleet_size }}" required min="1" max="1000"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <button type="submit" data-guard
+              class="h-11 rounded-xl bg-[#fbbf24] px-5 text-sm font-bold text-[#0a192f] hover:bg-amber-300">ذخیرهٔ تغییرات</button>
+      <a href="/support" class="text-sm font-bold text-[#0a192f] hover:underline">درخواست پشتیبانی</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

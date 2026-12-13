@@ -1,0 +1,204 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}مدیریت ناوگان — {{ company.name }}{% endblock %}
+
+{% block sidebar %}{% include "carrier/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<section data-carrier-fleet class="space-y-5">
+  <header>
+    <h1 class="text-xl font-bold text-[#0a192f] lg:text-2xl">مدیریت ناوگان</h1>
+    <p class="mt-1 text-sm text-slate-500">خودروهای شرکت را ثبت کنید و وضعیت اعزام آن‌ها را نگه دارید.</p>
+  </header>
+
+  {% if flash %}
+  <div role="status" data-flash
+       class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{{ flash }}</div>
+  {% endif %}
+  {% if error %}
+  <div role="alert" data-error
+       class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-800">{{ error }}</div>
+  {% endif %}
+
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    {% set tiles = [
+      ("total", "کل خودروها"),
+      ("available", "آمادهٔ اعزام"),
+      ("on_trip", "در سفر"),
+      ("maintenance", "در تعمیرگاه"),
+      ("capacity", "ظرفیت کل (کیلوگرم)")
+    ] %}
+    {% for key, label in tiles %}
+    <article class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+      <p class="text-xs text-slate-500">{{ label }}</p>
+      <p data-fleet-stat="{{ key }}" class="mt-1 text-xl font-bold tabular-nums text-[#0a192f]">{{ stats[key] }}</p>
+    </article>
+    {% endfor %}
+  </div>
+
+  <form method="get" action="/carrier/fleet" role="search"
+        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">جست‌وجو</span>
+        <input type="search" name="q" value="{{ filters.q }}" maxlength="100"
+               placeholder="پلاک، نام راننده یا موقعیت"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a192f]">
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">وضعیت</span>
+        <select name="status" class="h-11 w-full rounded-xl border border-slate-300 px-3">
+          {% for value, label in status_options %}
+          <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="flex items-end gap-2 lg:col-span-2">
+        <button type="submit" data-guard
+                class="h-11 rounded-xl bg-[#fbbf24] px-4 text-sm font-bold text-[#0a192f] hover:bg-amber-300">اعمال فیلتر</button>
+        <a href="/carrier/fleet"
+           class="h-11 rounded-xl border border-slate-200 px-3 text-sm font-bold leading-[2.6rem] text-slate-600 hover:bg-slate-50">بازنشانی</a>
+      </div>
+    </div>
+  </form>
+
+  {% if rows %}
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="min-w-full text-right text-sm">
+      <caption class="sr-only">خودروهای ناوگان شرکت</caption>
+      <thead class="bg-slate-50 text-xs text-slate-500">
+        <tr>
+          <th class="px-3 py-2 font-bold">پلاک و نوع</th>
+          <th class="px-3 py-2 font-bold">راننده</th>
+          <th class="px-3 py-2 font-bold">ظرفیت و موقعیت</th>
+          <th class="px-3 py-2 font-bold">وضعیت</th>
+          <th class="px-3 py-2 font-bold">اقدامات</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for row in rows %}
+        <tr data-vehicle-row="{{ row.id }}" class="align-top">
+          <td class="px-3 py-3">
+            <p class="font-bold text-[#0a192f]">{{ row.plate_number }}</p>
+            <p class="text-xs text-slate-500">{{ row.truck }}</p>
+          </td>
+          <td class="px-3 py-3 text-xs text-slate-700">
+            <p>{{ row.driver_name }}</p>
+            <p class="text-slate-500" dir="ltr">{{ row.driver_phone }}</p>
+          </td>
+          <td class="px-3 py-3 text-xs text-slate-600">
+            <p class="tabular-nums">{{ row.capacity_kg }} کیلوگرم</p>
+            <p class="text-slate-500">{{ row.current_location }}</p>
+          </td>
+          <td class="px-3 py-3">
+            {% if row.status == "available" %}
+            <span data-vehicle-status="available" class="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">{{ row.status_label }}</span>
+            {% elif row.status == "on_trip" %}
+            <span data-vehicle-status="on_trip" class="rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700">{{ row.status_label }}</span>
+            {% else %}
+            <span data-vehicle-status="maintenance" class="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600">{{ row.status_label }}</span>
+            {% endif %}
+            <form method="post" action="/carrier/fleet/{{ row.id }}/status" class="mt-2 flex gap-1">
+              <select name="status" aria-label="وضعیت تازه"
+                      class="h-9 w-28 rounded-lg border border-slate-300 px-2 text-xs">
+                <option value="available" {% if row.status == "available" %}selected{% endif %}>آماده</option>
+                <option value="maintenance" {% if row.status == "maintenance" %}selected{% endif %}>تعمیرگاه</option>
+              </select>
+              <button type="submit" data-guard
+                      class="h-9 rounded-lg bg-[#0a192f] px-3 text-xs font-bold text-white hover:bg-[#112240]">ثبت</button>
+            </form>
+          </td>
+          <td class="px-3 py-3">
+            <details>
+              <summary class="cursor-pointer text-xs font-bold text-[#0a192f]">ویرایش</summary>
+              <form method="post" action="/carrier/fleet/{{ row.id }}/edit" class="mt-2 grid gap-2 min-w-56">
+                <input type="text" name="plate_number" value="{{ row.plate_number }}" required minlength="5" maxlength="20" aria-label="پلاک"
+                       class="h-9 rounded-lg border border-slate-300 px-2 text-xs">
+                <input type="text" name="driver_name" value="{{ row.driver_name }}" required minlength="2" maxlength="100" aria-label="نام راننده"
+                       class="h-9 rounded-lg border border-slate-300 px-2 text-xs">
+                <input type="tel" name="driver_phone" value="{{ row.driver_phone }}" required aria-label="تلفن راننده"
+                       class="h-9 rounded-lg border border-slate-300 px-2 text-xs" dir="ltr">
+                <select name="truck_type" aria-label="نوع خودرو"
+                        class="h-9 rounded-lg border border-slate-300 px-2 text-xs">
+                  {% for code, label in truck_options %}
+                  <option value="{{ code }}" {% if row.truck_type == code %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <input type="number" name="capacity_kg" value="{{ row.capacity_raw }}"
+                       min="1" max="60000" required aria-label="ظرفیت"
+                       class="h-9 rounded-lg border border-slate-300 px-2 text-xs">
+                <input type="text" name="current_location" value="{{ row.current_location }}" required minlength="2" maxlength="200" aria-label="موقعیت"
+                       class="h-9 rounded-lg border border-slate-300 px-2 text-xs">
+                <select name="status" aria-label="وضعیت"
+                        class="h-9 rounded-lg border border-slate-300 px-2 text-xs">
+                  {% for code, label in vehicle_status_options %}
+                  <option value="{{ code }}" {% if row.status == code %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" data-guard
+                        class="h-9 rounded-lg bg-[#0a192f] px-3 text-xs font-bold text-white hover:bg-[#112240]">ذخیره</button>
+              </form>
+              <form method="post" action="/carrier/fleet/{{ row.id }}/delete" class="mt-2">
+                <button type="submit" data-guard
+                        class="h-9 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100">حذف خودرو</button>
+              </form>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div data-fleet-empty="1"
+       class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm font-bold text-slate-700">
+    هنوز خودرویی در ناوگان شرکت ثبت نشده است.
+  </div>
+  {% endif %}
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+           aria-labelledby="add-vehicle-title">
+    <h2 id="add-vehicle-title" class="text-base font-bold text-[#0a192f]">افزودن خودرو</h2>
+    <form method="post" action="/carrier/fleet" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">پلاک</span>
+        <input type="text" name="plate_number" required minlength="5" maxlength="20"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">نام راننده</span>
+        <input type="text" name="driver_name" required minlength="2" maxlength="100"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">تلفن راننده</span>
+        <input type="tel" name="driver_phone" required dir="ltr"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">نوع خودرو</span>
+        <select name="truck_type" required class="h-11 w-full rounded-xl border border-slate-300 px-3">
+          {% for code, label in truck_options %}
+          <option value="{{ code }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">ظرفیت (کیلوگرم)</span>
+        <input type="number" name="capacity_kg" min="1" max="60000" required
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-slate-600">موقعیت فعلی</span>
+        <input type="text" name="current_location" required minlength="2" maxlength="200"
+               class="h-11 w-full rounded-xl border border-slate-300 px-3">
+      </label>
+      <input type="hidden" name="status" value="available">
+      <div class="flex items-end">
+        <button type="submit" data-guard
+                class="h-11 rounded-xl bg-[#fbbf24] px-5 text-sm font-bold text-[#0a192f] hover:bg-amber-300">افزودن به ناوگان</button>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}

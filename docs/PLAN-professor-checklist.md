@@ -100,9 +100,10 @@
 
 ---
 
-## فاز ۶ — پنل شرکت باربری (نقش carrier)
+## فاز ۶ — پنل شرکت باربری (نقش carrier) — ✅ انجام شد
 
-**تست‌ها:** `tests/test_carrier_panel.py`
+**SPEC/PLAN اختصاصی:** `docs/SPEC-carrier-panel.md`، `docs/PLAN-carrier-panel.md`
+**تست‌ها:** `tests/test_carrier_panel.py` (۲۱ passed)
 - `GET /dashboard` برای carrier → داشبورد carrier (نه v1)
 - CRUD ناوگان (`/carrier/fleet`): create/edit/delete با اعتبارسنجی پلاک یکتا و ظرفیت
 - لیست سفرها/اعزام‌ها، کیف پول، گزارش‌ها، پروفایل شرکت
@@ -165,6 +166,9 @@
 | فاز ۵ — سوئیت کامل | **۳۹۱ passed / ۱۴۲ skipped / ۰ failed** |
 | فاز ۵ — مایگریشن | `e7a2b9c4d610`؛ `upgrade → check → downgrade -1 → upgrade → check` پاک |
 | فاز ۵ — فایل‌های جدید | `app/services/finance_service.py`, `app/pages/admin_finance.py`, `app/pages/admin_reports.py`, `templates/admin/finance.html`, `templates/admin/reports.html`, `docs/adr/016-finance-ledger-invoices-and-bills-of-lading.md` |
+| فاز ۶ — تست‌ها | `tests/test_carrier_panel.py` → **۲۱ passed** |
+| فاز ۶ — سوئیت کامل | **۴۱۲ passed / ۱۴۲ skipped / ۰ failed** |
+| فاز ۶ — فایل‌های جدید | `app/services/carrier_service.py`, `app/pages/carrier.py`, `templates/carrier/*` (۷ فایل), `docs/SPEC-carrier-panel.md`, `docs/PLAN-carrier-panel.md` |
 | فاز ۵ — بررسی زنده | `/admin/finance` = 200 با ۹ تراکنش و ۶ ماه نمودار؛ بازهٔ معکوس ۴۲۲؛ تسویه ۳۰۳، تسویهٔ دوباره ۴۰۹، مرجع کوتاه ۴۲۲، شناسهٔ ناموجود ۴۰۴؛ CSV با BOM و `text/csv`؛ راننده ۴۰۳ |
 
 ## معیارهای کیفیت در هر فاز

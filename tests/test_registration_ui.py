@@ -36,11 +36,13 @@ PAGES = (
     "/auth/register/driver",
     "/auth/register/shipper",
     "/auth/register/admin",
+    "/auth/register/carrier",
     "/auth/login",
     "/auth/admin/login",
     "/auth/register/success?role=driver",
     "/auth/register/success?role=shipper",
     "/auth/register/success?role=admin",
+    "/auth/register/success?role=carrier",
 )
 
 TAG_RE = re.compile(
@@ -165,6 +167,7 @@ def test_driver_form_contract():
         "license_number",
         "plate_number",
         "password",
+        "confirm_password",
     ], names
 
     selects = _tags(body, "select")
@@ -219,7 +222,13 @@ def test_shipper_form_contract():
     body = _body("/auth/register/shipper")
     inputs = _tags(body, "input")
     names = [attrs["name"] for attrs, _ in inputs if "name" in attrs]
-    assert names == ["full_name", "phone", "national_id", "password"], names
+    assert names == [
+        "full_name",
+        "phone",
+        "national_id",
+        "password",
+        "confirm_password",
+    ], names
 
     selects = _tags(body, "select")
     assert len(selects) == 1
@@ -244,14 +253,14 @@ def test_admin_form_contract():
     body = _body("/auth/register/admin")
     inputs = _tags(body, "input")
     names = [attrs["name"] for attrs, _ in inputs if "name" in attrs]
-    assert names == ["username", "password", "admin_code"], names
+    assert names == ["username", "password", "confirm_password", "admin_code"], names
     assert "phone" not in names
 
     admin_code = next(a for a, _ in inputs if a.get("name") == "admin_code")
     assert admin_code.get("type") == "password"
     assert "value" not in admin_code
 
-    for field in ("username", "password", "admin_code"):
+    for field in ("username", "password", "confirm_password", "admin_code"):
         assert re.search(rf'<label[^>]+for="{field}"', body), field
     for icon in ("user", "lock", "shield"):
         assert f'data-field-icon="{icon}"' in body, icon
@@ -327,6 +336,7 @@ def test_primary_buttons_are_yellow_with_dark_text():
     [
         ("driver", "حساب راننده ساخته شد", "/auth/login"),
         ("shipper", "حساب صاحب کالا ساخته شد", "/auth/login"),
+        ("carrier", "حساب شرکت باربری ساخته شد", "/auth/login"),
         ("admin", "حساب مدیر ساخته شد", "/auth/admin/login"),
     ],
 )
@@ -339,7 +349,7 @@ def test_success_page_is_role_aware(role, message, link):
 
 
 def test_unknown_success_role_is_404():
-    assert _client().get("/auth/register/success?role=carrier").status_code == 404
+    assert _client().get("/auth/register/success?role=unknown").status_code == 404
 
 
 # --------------------------------------------------------------------------- #

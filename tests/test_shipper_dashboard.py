@@ -131,12 +131,16 @@ def test_sidebar_nav_items_and_active_state():
         ("drivers", "/shipper/suggested-drivers"),
         ("orders", "/shipper/orders"),
         ("payments", "/shipper/payments"),
-        ("support", "/support"),
         ("settings", "/shipper/settings"),
     ):
         item = _nav_item(body, key)
         assert 'href="#"' in item, key
         assert f'data-future-route="{route}"' in item, key
+
+    # Phase 4: support is a real page now.
+    support_item = _nav_item(body, "support")
+    assert 'href="/support"' in support_item
+    assert "data-future-route" not in support_item
 
     home = _nav_item(body, "home")
     assert 'aria-current="page"' in home
@@ -411,8 +415,8 @@ def test_support_card_and_cta():
 
     assert "پشتیبانی" in support
     assert "<svg" in support
-    assert 'href="#"' in support
-    assert 'data-future-route="/support"' in support
+    assert 'href="/support"' in support
+    assert "data-future-route" not in support
 
     cta = re.search(r"<a[^>]*data-cta=\"support\"[^>]*>", support)
     assert cta is not None
@@ -469,12 +473,12 @@ def test_driver_carrier_admin_anonymous_unchanged():
 def test_shipper_dashboard_marks_placeholders():
     body = _dashboard(make_user("shipper"))
 
+    # `/support` became a real page in phase 4, so it is not a placeholder.
     placeholders = [
         "/shipper/track",
         "/shipper/suggested-drivers",
         "/shipper/orders",
         "/shipper/payments",
-        "/support",
         "/shipper/settings",
         "/notifications",
     ]

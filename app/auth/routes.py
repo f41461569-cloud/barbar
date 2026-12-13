@@ -45,6 +45,14 @@ CARGO_OPTIONS = (
     ("heavy", "ماشین‌آلات / سنگین"),
 )
 
+# Canonical dashboard per role (SPEC-auth-role-dashboards D3).
+ROLE_DASHBOARDS = {
+    "driver": "/driver/dashboard",
+    "shipper": "/cargo-owner/dashboard",
+    "carrier": "/company/dashboard",
+    "admin": "/admin/dashboard",
+}
+
 SUCCESS_ROLES = {
     "driver": {
         "message": "حساب راننده ساخته شد. برای مشاهده بارها وارد شوید.",
@@ -53,6 +61,11 @@ SUCCESS_ROLES = {
     },
     "shipper": {
         "message": "حساب صاحب کالا ساخته شد. برای ثبت بار وارد شوید.",
+        "action_label": "ورود به حساب",
+        "action_href": "/auth/login",
+    },
+    "carrier": {
+        "message": "حساب شرکت باربری ساخته شد. برای مدیریت ناوگان وارد شوید.",
         "action_label": "ورود به حساب",
         "action_href": "/auth/login",
     },
@@ -88,7 +101,15 @@ def _token_payload(user: User) -> dict[str, str]:
     return payload
 
 
-def _login_response(user: User, db: Session) -> RedirectResponse:
+def _dashboard_for(user: User) -> str:
+    return ROLE_DASHBOARDS.get(user.role.value, "/dashboard")
+
+
+def _login_response(
+    user: User, db: Session, target: str | None = None
+) -> RedirectResponse:
+    """Set the HttpOnly cookie, record the session, and go to the role dashboard."""
+
     token = create_access_token(_token_payload(user))
     payload = decode_access_token(token)
     if payload.get("jti") and payload.get("exp"):
@@ -101,7 +122,7 @@ def _login_response(user: User, db: Session) -> RedirectResponse:
             )
         )
         db.commit()
-    response = RedirectResponse(url="/dashboard", status_code=303)
+    response = RedirectResponse(url=target or _dashboard_for(user), status_code=303)
     response.set_cookie(
         key="access_token",
         value=token,
@@ -161,6 +182,7 @@ def register_driver(
     truck_type: str = Form(""),
     plate_number: str = Form(""),
     password: str = Form(""),
+    confirm_password: str = Form(""),
     db: Session = Depends(get_db),
 ):
     values = {
@@ -172,7 +194,14 @@ def register_driver(
         "plate_number": plate_number,
     }
     try:
-        service.register_driver(db, {**values, "password": password})
+        user = service.register_driver(
+            db,
+            {
+                **values,
+                "password": password,
+                "confirm_password": confirm_password,
+            },
+        )
     except AuthValidationError as exc:
         return _driver_page(
             request,
@@ -183,9 +212,7 @@ def register_driver(
         )
     except RegistrationConflict as exc:
         return _driver_page(request, values=values, error=exc.message, status_code=409)
-    return RedirectResponse(
-        url="/auth/register/success?role=driver", status_code=303
-    )
+    return _login_response(user, db)
 
 
 # --------------------------------------------------------------------------- #
@@ -225,6 +252,7 @@ def register_shipper(
     cargo_type_preference: str = Form(""),
     national_id: str = Form(""),
     password: str = Form(""),
+    confirm_password: str = Form(""),
     db: Session = Depends(get_db),
 ):
     values = {
@@ -234,7 +262,14 @@ def register_shipper(
         "national_id": national_id,
     }
     try:
-        service.register_shipper(db, {**values, "password": password})
+        user = service.register_shipper(
+            db,
+            {
+                **values,
+                "password": password,
+                "confirm_password": confirm_password,
+            },
+        )
     except AuthValidationError as exc:
         return _shipper_page(
             request,
@@ -245,9 +280,74 @@ def register_shipper(
         )
     except RegistrationConflict as exc:
         return _shipper_page(request, values=values, error=exc.message, status_code=409)
-    return RedirectResponse(
-        url="/auth/register/success?role=shipper", status_code=303
+    return _login_response(user, db)
+
+
+# --------------------------------------------------------------------------- #
+# Carrier (company) — SPEC-auth-role-dashboards D6
+# --------------------------------------------------------------------------- #
+
+
+def _carrier_page(
+    request: Request,
+    *,
+    values: dict | None = None,
+    errors: dict | None = None,
+    error: str | None = None,
+    status_code: int = 200,
+):
+    return _render(
+        "auth/register_carrier.html",
+        request,
+        status_code,
+        values=values or {},
+        errors=errors or {},
+        error=error,
     )
+
+
+@router.get("/register/carrier", response_class=HTMLResponse)
+def carrier_form(request: Request):
+    return _carrier_page(request)
+
+
+@router.post("/register/carrier", response_class=HTMLResponse)
+def register_carrier(
+    request: Request,
+    full_name: str = Form(""),
+    phone: str = Form(""),
+    company_name: str = Form(""),
+    company_reg_number: str = Form(""),
+    password: str = Form(""),
+    confirm_password: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    values = {
+        "full_name": full_name,
+        "phone": phone,
+        "company_name": company_name,
+        "company_reg_number": company_reg_number,
+    }
+    try:
+        user = service.register_carrier(
+            db,
+            {
+                **values,
+                "password": password,
+                "confirm_password": confirm_password,
+            },
+        )
+    except AuthValidationError as exc:
+        return _carrier_page(
+            request,
+            values=values,
+            errors=exc.errors,
+            error=_first_error(exc),
+            status_code=422,
+        )
+    except RegistrationConflict as exc:
+        return _carrier_page(request, values=values, error=exc.message, status_code=409)
+    return _login_response(user, db)
 
 
 # --------------------------------------------------------------------------- #
@@ -283,13 +383,20 @@ def register_admin(
     request: Request,
     username: str = Form(""),
     password: str = Form(""),
+    confirm_password: str = Form(""),
     admin_code: str = Form(""),
     db: Session = Depends(get_db),
 ):
     values = {"username": username}
     try:
-        service.register_admin(
-            db, {"username": username, "password": password, "admin_code": admin_code}
+        user = service.register_admin(
+            db,
+            {
+                "username": username,
+                "password": password,
+                "confirm_password": confirm_password,
+                "admin_code": admin_code,
+            },
         )
     except AdminDisabled as exc:
         return _admin_register_page(
@@ -311,9 +418,7 @@ def register_admin(
         return _admin_register_page(
             request, values=values, error=exc.message, status_code=409
         )
-    return RedirectResponse(
-        url="/auth/register/success?role=admin", status_code=303
-    )
+    return _login_response(user, db)
 
 
 # --------------------------------------------------------------------------- #

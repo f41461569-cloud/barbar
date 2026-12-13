@@ -151,6 +151,22 @@ def has_permission(user: User | None, *args) -> bool:
     return code in cached
 
 
+def require_role(*codes: str) -> Callable[..., User]:
+    """Dependency that admits only the named roles (server-side, from the database)."""
+
+    allowed = frozenset(codes)
+
+    def dependency(request: Request, db: Session = Depends(get_db)) -> User:
+        user = get_optional_current_user(request, db)
+        if user is None:
+            raise Unauthorized()
+        if user.role.value not in allowed:
+            raise Forbidden()
+        return user
+
+    return dependency
+
+
 def require_permission(*codes: str) -> Callable[..., User]:
     """Dependency that admits only holders of every given permission."""
 

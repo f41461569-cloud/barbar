@@ -27,6 +27,9 @@
            autocomplete="off", placeholder="۱۲ ب ۳۴۵ ایران ۶۷") }}
   {{ field("password", "رمز عبور", "lock", type="password", error=errs.password,
            ltr=true, autocomplete="new-password", placeholder="••••••••") }}
+  {{ field("confirm_password", "تکرار رمز عبور", "lock", type="password",
+           error=errs.confirm_password, ltr=true, autocomplete="new-password",
+           placeholder="••••••••") }}
 
   {{ primary_button("ثبت‌نام راننده", "در حال ثبت‌نام…") }}
 </form>

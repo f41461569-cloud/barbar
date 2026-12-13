@@ -180,9 +180,10 @@ def test_primary_cta_and_quick_services():
 
     assert body.count("data-quick-service=") == 5
     assert 'href="/driver/documents"' in body
+    # Phase 4: support is a real page now.
+    assert 'href="/support"' in body
     for route in (
         "/driver/settings",
-        "/support",
         "/driver/trips",
         "/driver/wallet",
     ):

@@ -23,6 +23,9 @@
            ltr=true, inputmode="numeric", maxlength="10", placeholder="۱۰ رقم") }}
   {{ field("password", "رمز عبور", "lock", type="password", error=errs.password,
            ltr=true, autocomplete="new-password", placeholder="••••••••") }}
+  {{ field("confirm_password", "تکرار رمز عبور", "lock", type="password",
+           error=errs.confirm_password, ltr=true, autocomplete="new-password",
+           placeholder="••••••••") }}
 
   {{ primary_button("ثبت‌نام صاحب کالا", "در حال ثبت‌نام…") }}
 </form>

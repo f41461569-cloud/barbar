@@ -10,6 +10,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
     UniqueConstraint,
     event,
     text,
@@ -389,11 +390,7 @@ class UserSession(Base):
 
 
 class Complaint(Base):
-    """Read-only complaint read model for the admin dashboard (ADR 010).
-
-    No submission, triage or resolution route exists yet; tests insert rows
-    directly and the dashboard shows the empty state until one does.
-    """
+    """Support ticket / complaint (ADR 010 read model, ADR 015 write flow)."""
 
     __tablename__ = "complaints"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -424,4 +421,24 @@ class Complaint(Base):
         ),
         Index("ix_complaints_created_at", "created_at"),
         Index("ix_complaints_status", "status"),
+    )
+
+
+class ComplaintComment(Base):
+    """One message on a support ticket (ADR 015)."""
+
+    __tablename__ = "complaint_comments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    complaint_id: Mapped[int] = mapped_column(
+        ForeignKey("complaints.id", ondelete="CASCADE")
+    )
+    author_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+    __table_args__ = (
+        Index("ix_complaint_comments_complaint", "complaint_id", "id"),
     )

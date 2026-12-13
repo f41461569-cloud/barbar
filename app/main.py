@@ -14,12 +14,14 @@ from app.api.bookings import router as booking_router
 from app.api.cargos import router as cargo_router
 from app.api.documents import router as document_router
 from app.auth.routes import router as auth_router
+from app.auth.permissions import require_role
 from app.auth.security import get_optional_current_user
 from app.config import settings
 from app.database import get_db
 from app.models import User
 from app.pages.admin import router as admin_page_router
 from app.pages.admin_companies import router as admin_companies_router
+from app.pages.admin_complaints import router as admin_complaints_router
 from app.pages.admin_drivers import router as admin_drivers_router
 from app.pages.admin_users import router as admin_users_router
 from app.pages.admin_dashboard import render_admin_dashboard
@@ -27,6 +29,7 @@ from app.pages.cargos import router as cargo_page_router
 from app.pages.dashboard import render_driver_dashboard
 from app.pages.documents import router as document_page_router
 from app.pages.shipper import router as shipper_page_router
+from app.pages.support import router as support_page_router
 from app.pages.shipper_dashboard import render_shipper_dashboard
 from app.services.errors import DomainError
 
@@ -49,6 +52,8 @@ app.include_router(admin_page_router)
 app.include_router(admin_users_router)
 app.include_router(admin_drivers_router)
 app.include_router(admin_companies_router)
+app.include_router(admin_complaints_router)
+app.include_router(support_page_router)
 app.include_router(shipper_page_router)
 app.include_router(cargo_page_router)
 
@@ -112,8 +117,58 @@ def dashboard(
     if current_user is not None and current_user.role.value == "admin":
         return render_admin_dashboard(request, current_user, db)
 
+    return _role_landing_page(request, current_user)
+
+
+def _role_landing_page(request: Request, current_user: User | None):
+    """The v1 landing dashboard, used by carrier and anonymous visitors."""
+
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",
         context={"request": request, "current_user": current_user},
     )
+
+
+# --------------------------------------------------------------------------- #
+# Canonical role dashboards (SPEC-auth-role-dashboards R1/D1)
+#
+# `/dashboard` keeps dispatching by role for old links; these four paths serve
+# the same views with a server-side role guard.
+# --------------------------------------------------------------------------- #
+
+
+@app.get("/driver/dashboard", response_class=HTMLResponse)
+def driver_dashboard(
+    request: Request,
+    current_user: User = Depends(require_role("driver")),
+    db: Session = Depends(get_db),
+):
+    return render_driver_dashboard(request, current_user, db)
+
+
+@app.get("/cargo-owner/dashboard", response_class=HTMLResponse)
+def shipper_dashboard(
+    request: Request,
+    current_user: User = Depends(require_role("shipper")),
+    db: Session = Depends(get_db),
+):
+    return render_shipper_dashboard(request, current_user, db)
+
+
+@app.get("/company/dashboard", response_class=HTMLResponse)
+def carrier_dashboard(
+    request: Request,
+    current_user: User = Depends(require_role("carrier")),
+    db: Session = Depends(get_db),
+):
+    return _role_landing_page(request, current_user)
+
+
+@app.get("/admin/dashboard", response_class=HTMLResponse)
+def admin_dashboard(
+    request: Request,
+    current_user: User = Depends(require_role("admin")),
+    db: Session = Depends(get_db),
+):
+    return render_admin_dashboard(request, current_user, db)

@@ -17,6 +17,9 @@
            ltr=true, autocomplete="username", placeholder="admin") }}
   {{ field("password", "رمز عبور", "lock", type="password", error=errs.password,
            ltr=true, autocomplete="new-password", placeholder="••••••••") }}
+  {{ field("confirm_password", "تکرار رمز عبور", "lock", type="password",
+           error=errs.confirm_password, ltr=true, autocomplete="new-password",
+           placeholder="••••••••") }}
   {{ field("admin_code", "کد مدیریت", "shield", type="password", error=errs.admin_code,
            ltr=true, autocomplete="off", placeholder="••••••••") }}
 

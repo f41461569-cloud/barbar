@@ -157,6 +157,18 @@ class InvalidVehicleData(DomainError):
     message = "اطلاعات خودرو معتبر نیست."
 
 
+class ComplaintNotFound(DomainError):
+    status_code = 404
+    code = "complaint_not_found"
+    message = "تیکت پشتیبانی مورد نظر یافت نشد."
+
+
+class InvalidComplaintText(DomainError):
+    status_code = 422
+    code = "invalid_complaint_text"
+    message = "متن یا وضعیت تیکت معتبر نیست."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

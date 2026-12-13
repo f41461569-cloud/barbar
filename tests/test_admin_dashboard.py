@@ -175,10 +175,17 @@ def _segment(body: str, key: str, attr: str) -> int:
 
 
 def _clear_complaints() -> None:
-    """Complaints are a global read model; start from a known-empty table."""
+    """Complaints are a global read model; start from a known-empty table.
+
+    Comments are deleted first: SQLite does not enforce the FK cascade by default,
+    and a reused complaint id would otherwise expose an old conversation.
+    """
+
+    from app.models import ComplaintComment
 
     db = SessionLocal()
     try:
+        db.query(ComplaintComment).delete()
         db.query(Complaint).delete()
         db.commit()
     finally:
@@ -327,10 +334,14 @@ def test_admin_sidebar_nav_items_and_active_state():
         assert f'href="{route}"' in item, key
         assert "data-future-route" not in item, key
 
+    # Phase 4: complaints and support is a real page now.
+    complaints_item = _nav_item(body, "complaints_support")
+    assert 'href="/admin/complaints"' in complaints_item
+    assert "data-future-route" not in complaints_item
+
     placeholders = {
         "reports": "/admin/reports",
         "finance": "/admin/finance",
-        "complaints_support": "/admin/complaints",
         "settings": "/admin/settings",
         "activity_log": "/admin/activity",
     }
@@ -444,7 +455,7 @@ def test_admin_header_messages_badge_counts_open_complaints():
 
     link = re.search(r"<a[^>]*data-header-messages[^>]*>.*?</a>", header, re.DOTALL)
     assert link is not None, "no messages link"
-    assert 'data-future-route="/admin/complaints"' in link.group(0)
+    assert 'href="/admin/complaints"' in link.group(0)
     assert _badge(header, "open-complaints").count("hidden") == 1
     assert _badge_text(header, "open-complaints") == ""
 

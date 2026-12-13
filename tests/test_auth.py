@@ -147,7 +147,8 @@ def test_register_driver_success():
     try:
         response = _client().post("/auth/register/driver", data=payload)
         assert response.status_code == 303, response.text
-        assert response.headers["location"] == "/auth/register/success?role=driver"
+        # SPEC-auth-role-dashboards D4: registration logs the user in and redirects.
+        assert response.headers["location"] == "/driver/dashboard"
 
         user = _user_by_phone("+989121234567")
         assert user is not None
@@ -168,7 +169,7 @@ def test_register_shipper_success():
     try:
         response = _client().post("/auth/register/shipper", data=payload)
         assert response.status_code == 303, response.text
-        assert response.headers["location"] == "/auth/register/success?role=shipper"
+        assert response.headers["location"] == "/cargo-owner/dashboard"
 
         user = _user_by_phone(payload["phone"])
         assert user is not None
@@ -187,7 +188,7 @@ def test_register_admin_success(admin_code):
     try:
         response = register_admin(_client(), admin_code, username=f"  {username}  ")
         assert response.status_code == 303, response.text
-        assert response.headers["location"] == "/auth/register/success?role=admin"
+        assert response.headers["location"] == "/admin/dashboard"
 
         user = _user_by_username(username)
         assert user is not None
@@ -363,7 +364,7 @@ def test_login_success_sets_cookie():
         client = _client()
         response = login_user(client, payload["phone"], payload["password"])
         assert response.status_code == 303, response.text
-        assert response.headers["location"] == "/dashboard"
+        assert response.headers["location"] == "/driver/dashboard"
 
         set_cookie = response.headers.get("set-cookie", "")
         assert "access_token=" in set_cookie, set_cookie
@@ -414,7 +415,7 @@ def test_admin_login_success(admin_code):
         client = _client()
         response = login_admin(client, username, PASSWORD, admin_code)
         assert response.status_code == 303, response.text
-        assert response.headers["location"] == "/dashboard"
+        assert response.headers["location"] == "/admin/dashboard"
         assert "access_token=" in response.headers.get("set-cookie", "")
         assert client.cookies.get("access_token")
     finally:
@@ -472,7 +473,7 @@ def test_admin_login_legacy_phone_fallback(admin_code):
     try:
         response = login_admin(_client(), phone, PASSWORD, admin_code)
         assert response.status_code == 303, response.text
-        assert response.headers["location"] == "/dashboard"
+        assert response.headers["location"] == "/admin/dashboard"
     finally:
         _cleanup(phone)
 

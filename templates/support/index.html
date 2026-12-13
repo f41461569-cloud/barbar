@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}پشتیبانی — باربر هوشمند{% endblock %}
+
+{% block main_class %}max-w-4xl{% endblock %}
+
+{% block card %}
+<section data-support-page class="space-y-6">
+  <header>
+    <h1 class="text-2xl font-bold text-gray-800">پشتیبانی و شکایات</h1>
+    <p class="mt-1 text-sm leading-6 text-gray-500">
+      مشکل یا درخواست خود را ثبت کنید. پاسخ پشتیبانی در همین صفحه نمایش داده می‌شود.
+    </p>
+  </header>
+
+  {% if flash %}
+  <div role="status" data-flash
+       class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{{ flash }}</div>
+  {% endif %}
+  {% if error %}
+  <div role="alert" data-error
+       class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/support" data-guard data-busy-text="در حال ارسال…"
+        class="space-y-4 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+    <div>
+      <label for="subject" class="mb-1 block text-sm font-medium text-gray-700">موضوع</label>
+      <input id="subject" name="subject" type="text" required minlength="4" maxlength="120"
+             value="{{ values.subject }}"
+             class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm">
+    </div>
+    <div>
+      <label for="description" class="mb-1 block text-sm font-medium text-gray-700">شرح مشکل (اختیاری)</label>
+      <textarea id="description" name="description" rows="3" maxlength="1000"
+                class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm">{{ values.description }}</textarea>
+    </div>
+    <div>
+      <label for="severity" class="mb-1 block text-sm font-medium text-gray-700">سطح اولویت</label>
+      <select id="severity" name="severity"
+              class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm">
+        {% for value, label in severity_options %}
+        <option value="{{ value }}" {% if values.severity == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit"
+            class="w-full rounded-xl bg-[#fbbf24] px-4 py-3 text-sm font-bold text-[#0a192f] hover:bg-amber-300 sm:w-auto">
+      ارسال درخواست پشتیبانی
+    </button>
+  </form>
+
+  <section aria-labelledby="my-tickets">
+    <h2 id="my-tickets" class="text-lg font-bold text-[#0a192f]">درخواست‌های من</h2>
+
+    {% if tickets %}
+    <ul class="mt-3 space-y-3">
+      {% for ticket in tickets %}
+      <li data-ticket-row="{{ ticket.id }}"
+          class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="font-bold text-gray-800">{{ ticket.subject }}</p>
+            <p class="mt-1 text-xs text-gray-500">
+              {{ ticket.created }} · اولویت {{ ticket.severity_label }}
+            </p>
+          </div>
+          <span data-ticket-status="{{ ticket.status }}"
+                class="rounded-lg px-2 py-1 text-xs font-bold
+                       {% if ticket.status == 'resolved' %}bg-emerald-50 text-emerald-700
+                       {% elif ticket.status == 'in_progress' %}bg-amber-50 text-amber-700
+                       {% else %}bg-slate-100 text-slate-700{% endif %}">
+            {{ ticket.status_label }}
+          </span>
+        </div>
+
+        {% if ticket.description %}
+        <p class="mt-2 text-sm leading-6 text-gray-600">{{ ticket.description }}</p>
+        {% endif %}
+
+        {% if ticket.comments %}
+        <div class="mt-3 space-y-2 border-t border-gray-100 pt-3">
+          {% for comment in ticket.comments %}
+          <div class="rounded-xl bg-gray-50 p-3 text-sm leading-6 text-gray-700">
+            <p>{{ comment.body }}</p>
+            <p class="mt-1 text-xs text-gray-400">{{ comment.created }} — پشتیبانی</p>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p data-support-empty="1"
+       class="mt-3 rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-center text-sm text-gray-500">
+      هنوز درخواستی ثبت نکرده‌اید.
+    </p>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

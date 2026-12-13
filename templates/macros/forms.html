@@ -49,6 +49,10 @@ w-full rounded-xl border border-slate-200 bg-white py-3 pr-11 pl-4 text-base tex
            {%- elif described_by %} aria-invalid="true" aria-describedby="{{ described_by }}"{% endif %}
            class="{{ _control_class(error=error, ltr=ltr) }}">
     {{ icon(icon_name) }}
+    {% if type == "password" %}
+    <button type="button" data-password-toggle aria-label="نمایش رمز عبور" aria-pressed="false"
+            class="absolute left-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-bold text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24]">نمایش</button>
+    {% endif %}
   </div>
   {% if error %}
   <p id="field-error-{{ name }}" class="mt-1 text-xs text-red-700">{{ error }}</p>

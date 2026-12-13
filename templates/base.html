@@ -51,7 +51,22 @@
     {% block footer %}{% endblock %}
   </main>
 
-  {# The only inline JS: prevent a double-clicked submit (e.g. a confusing 409 on register). #}
+  {# Show/Hide password (SPEC-auth-role-dashboards D7). No JavaScript library. #}
+  <script>
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-password-toggle]');
+      if (!button) return;
+      var input = button.parentElement.querySelector('input');
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? 'پنهان' : 'نمایش';
+      button.setAttribute('aria-pressed', show ? 'true' : 'false');
+      button.setAttribute('aria-label', show ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور');
+    });
+  </script>
+
+  {# The only other inline JS: prevent a double-clicked submit (e.g. a confusing 409 on register). #}
   <script>
     document.addEventListener('submit', function (event) {
       var form = event.target.closest('form[data-guard]');

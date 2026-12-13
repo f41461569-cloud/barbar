@@ -68,9 +68,13 @@
 
 ---
 
-## فاز ۴ — شکایات و پشتیبانی (همهٔ نقش‌ها)
+## فاز ۴ — شکایات و پشتیبانی (همهٔ نقش‌ها) — ✅ انجام شد
 
-**تست‌ها:** `tests/test_support.py`
+**تست‌ها:** `tests/test_support.py` (18 passed)
+**پیاده‌سازی:** جدول `complaint_comments` (ADR 015، مایگریشن `a3c9e5f18b42`)، `app/services/support_service.py`،
+`app/pages/support.py`، `app/pages/admin_complaints.py`، قالب‌های `support/index.html`،
+`admin/complaints.html`، `admin/complaint_detail.html`. لینک‌های پشتیبانی در داشبورد راننده و پنل صاحب بار،
+سایدبار و هدر ادمین و پیام‌های هدر، واقعی شدند. سوئیت کامل: ۳۳۳ passed / ۱۴۲ skipped / ۰ failed.
 - `GET/POST /support` برای هر نقش (ایجاد تیکت واقعی)
 - `GET /admin/complaints` با فیلتر وضعیت/اولویت + جست‌وجوی متن
 - `POST /admin/complaints/{id}/reply` → `complaint_comments` + تغییر وضعیت + `resolved_at`

@@ -26,6 +26,8 @@ FLASH_MESSAGES = {
     "vehicle_created": "خودرو به ناوگان اضافه شد.",
     "vehicle_updated": "اطلاعات خودرو به‌روزرسانی شد.",
     "vehicle_deleted": "خودرو از ناوگان حذف شد.",
+    "ticket_created": "درخواست پشتیبانی ثبت شد.",
+    "ticket_replied": "پاسخ ثبت و وضعیت تیکت به‌روزرسانی شد.",
 }
 
 

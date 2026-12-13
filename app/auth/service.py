@@ -47,8 +47,21 @@ ADMIN_DISABLED = "ورود مدیران در حال حاضر فعال نیست."
 VALIDATION_FAILED = "اطلاعات وارد شده معتبر نیست."
 
 
+CONFIRM_MISMATCH = "تکرار رمز عبور با رمز عبور یکسان نیست."
+COMPANY_NAME_INVALID = "نام شرکت معتبر نیست."
+COMPANY_REG_INVALID = "شماره پروانه معتبر نیست."
+COMPANY_REG_TAKEN = "این شماره پروانه قبلاً ثبت شده است."
+
+
 def _field(data: Mapping[str, str], key: str) -> str:
     return str(data.get(key, "") or "")
+
+
+def _check_confirm(data: Mapping[str, str], password: str, errors: dict[str, str]) -> None:
+    """Confirm password must repeat the password exactly (D5)."""
+
+    if _field(data, "confirm_password") != password:
+        errors["confirm_password"] = CONFIRM_MISMATCH
 
 
 # --------------------------------------------------------------------------- #
@@ -89,6 +102,8 @@ def validate_driver(data: Mapping[str, str]) -> dict[str, str]:
     password_problem = password_error(password)
     if password_problem:
         errors["password"] = password_problem
+    elif "confirm_password" in data:
+        _check_confirm(data, password, errors)
 
     if errors:
         raise AuthValidationError(errors)
@@ -127,6 +142,8 @@ def validate_shipper(data: Mapping[str, str]) -> dict[str, str]:
     password_problem = password_error(password)
     if password_problem:
         errors["password"] = password_problem
+    elif "confirm_password" in data:
+        _check_confirm(data, password, errors)
 
     if errors:
         raise AuthValidationError(errors)
@@ -151,6 +168,8 @@ def validate_admin(data: Mapping[str, str]) -> dict[str, str]:
     password_problem = password_error(password)
     if password_problem:
         errors["password"] = password_problem
+    elif "confirm_password" in data:
+        _check_confirm(data, password, errors)
 
     if errors:
         raise AuthValidationError(errors)
@@ -159,6 +178,46 @@ def validate_admin(data: Mapping[str, str]) -> dict[str, str]:
         "username": username,
         "password": password,
         "admin_code": _field(data, "admin_code"),
+    }
+
+
+def validate_carrier(data: Mapping[str, str]) -> dict[str, str]:
+    """Carrier company registration (D6)."""
+
+    errors: dict[str, str] = {}
+
+    name = normalize_name(_field(data, "full_name"))
+    if name is None:
+        errors["full_name"] = "نام و نام خانوادگی معتبر نیست."
+
+    phone = normalize_phone(_field(data, "phone"))
+    if phone is None:
+        errors["phone"] = "شماره تلفن معتبر نیست."
+
+    company_name = _field(data, "company_name").strip()
+    if not 2 <= len(company_name) <= 200:
+        errors["company_name"] = COMPANY_NAME_INVALID
+
+    company_reg_number = _field(data, "company_reg_number").strip() or None
+    if company_reg_number is not None and not 3 <= len(company_reg_number) <= 50:
+        errors["company_reg_number"] = COMPANY_REG_INVALID
+
+    password = _field(data, "password")
+    password_problem = password_error(password)
+    if password_problem:
+        errors["password"] = password_problem
+    elif "confirm_password" in data:
+        _check_confirm(data, password, errors)
+
+    if errors:
+        raise AuthValidationError(errors)
+
+    return {
+        "name": name,
+        "phone": phone,
+        "company_name": company_name,
+        "company_reg_number": company_reg_number,
+        "password": password,
     }
 
 
@@ -240,6 +299,41 @@ def register_shipper(db: Session, data: Mapping[str, str]) -> User:
         national_id=values["national_id"],
         cargo_type_preference=values["cargo_type_preference"],
     )
+
+
+def register_carrier(db: Session, data: Mapping[str, str]) -> User:
+    """Create the carrier user and its company profile (D6, ADR 013)."""
+
+    from app.models import CarrierProfile
+
+    values = validate_carrier(data)
+    if values["company_reg_number"] is not None and (
+        db.query(CarrierProfile.user_id)
+        .filter(CarrierProfile.company_reg_number == values["company_reg_number"])
+        .first()
+        is not None
+    ):
+        raise RegistrationConflict(COMPANY_REG_TAKEN)
+
+    user = _insert_user(
+        db,
+        conflicts={"phone": values["phone"]},
+        phone=values["phone"],
+        name=values["name"],
+        password_hash=hash_password(values["password"]),
+        role=UserRole.CARRIER,
+    )
+    db.add(
+        CarrierProfile(
+            user_id=user.id,
+            company_name=values["company_name"],
+            company_reg_number=values["company_reg_number"],
+            declared_fleet_size=1,
+        )
+    )
+    db.commit()
+    db.refresh(user)
+    return user
 
 
 def _admin_code_enabled() -> None:

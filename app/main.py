@@ -25,6 +25,8 @@ from app.pages.admin_complaints import router as admin_complaints_router
 from app.pages.admin_drivers import router as admin_drivers_router
 from app.pages.admin_users import router as admin_users_router
 from app.pages.admin_dashboard import render_admin_dashboard
+from app.pages.admin_finance import router as admin_finance_router
+from app.pages.admin_reports import router as admin_reports_router
 from app.pages.cargos import router as cargo_page_router
 from app.pages.dashboard import render_driver_dashboard
 from app.pages.documents import router as document_page_router
@@ -53,6 +55,8 @@ app.include_router(admin_users_router)
 app.include_router(admin_drivers_router)
 app.include_router(admin_companies_router)
 app.include_router(admin_complaints_router)
+app.include_router(admin_finance_router)
+app.include_router(admin_reports_router)
 app.include_router(support_page_router)
 app.include_router(shipper_page_router)
 app.include_router(cargo_page_router)

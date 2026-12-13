@@ -169,6 +169,30 @@ class InvalidComplaintText(DomainError):
     message = "متن یا وضعیت تیکت معتبر نیست."
 
 
+class PayoutNotFound(DomainError):
+    status_code = 404
+    code = "payout_not_found"
+    message = "درخواست تسویهٔ مورد نظر یافت نشد."
+
+
+class PayoutAlreadySettled(DomainError):
+    status_code = 409
+    code = "payout_already_settled"
+    message = "این درخواست تسویه قبلاً پرداخت یا بسته شده است."
+
+
+class InvalidPayoutReference(DomainError):
+    status_code = 422
+    code = "invalid_payout_reference"
+    message = "شمارهٔ پیگیری باید بین ۸ تا ۵۰ کاراکتر باشد."
+
+
+class InvalidDateRange(DomainError):
+    status_code = 422
+    code = "invalid_date_range"
+    message = "بازهٔ تاریخ نامعتبر است: تاریخ شروع باید قبل از تاریخ پایان باشد."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

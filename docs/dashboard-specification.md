@@ -243,6 +243,10 @@
 
 ### A.6. گزارش‌های مالی (`Financial Reports`) — `GET /admin/finance`
 
+> **وضعیت (2026-12-13): Implemented** — صفحه، فیلتر، تسویهٔ `pending → completed` و سه خروجی CSV
+> (`/admin/reports/transactions.csv`, `/admin/reports/cargos.csv`, `/admin/reports/activity.csv`).
+> جزئیات: `docs/SPEC-finance-reports.md` · ADR 016.
+
 **۱. عنوان و هدف صفحه**
 - **عنوان**: مدیریت مالی و گزارش‌های درآمدی سیستم
 - **هدف**: پایش شفاف گردش مالی پلتفرم، تطبیق کرایه سفرهای تکمیل‌شده با تراکنش‌های کیف پول، و مدیریت صف تسویه‌حساب بانکی رانندگان و شرکت‌ها.

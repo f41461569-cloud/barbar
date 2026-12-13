@@ -389,6 +389,99 @@ class UserSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class WalletTransaction(Base):
+    """Immutable wallet ledger row (ADR 016).
+
+    Rows are never edited or deleted. The only write after insert is
+    ``settle_payout``: a ``pending`` withdrawal becomes ``completed``.
+    """
+
+    __tablename__ = "wallet_transactions"
+    __table_args__ = (
+        CheckConstraint(
+            "tx_type IN ('credit', 'withdraw')", name="ck_wallet_tx_type"
+        ),
+        CheckConstraint("amount > 0", name="ck_wallet_tx_amount_positive"),
+        CheckConstraint(
+            "status IN ('pending', 'completed', 'failed')",
+            name="ck_wallet_tx_status",
+        ),
+        Index("ix_wallet_tx_user_created", "user_id", "created_at"),
+        Index("ix_wallet_tx_status_created", "status", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    booking_id: Mapped[int] = mapped_column(
+        ForeignKey("bookings.id", ondelete="SET NULL"), nullable=True
+    )
+    tx_type: Mapped[str] = mapped_column(String(20))
+    amount: Mapped[Decimal] = mapped_column(Numeric(14, 0))
+    description: Mapped[str] = mapped_column(String(300))
+    reference: Mapped[str] = mapped_column(String(50), nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(20), default="completed", server_default="completed"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+
+
+class Invoice(Base):
+    """One invoice per shipper cargo (ADR 016)."""
+
+    __tablename__ = "invoices"
+    __table_args__ = (
+        CheckConstraint("amount >= 0", name="ck_invoice_amount_non_negative"),
+        CheckConstraint(
+            "status IN ('unpaid', 'paid', 'cancelled')", name="ck_invoice_status"
+        ),
+        Index("ix_invoices_status_issued", "status", "issued_at"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_number: Mapped[str] = mapped_column(String(50), unique=True)
+    shipper_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    cargo_id: Mapped[int] = mapped_column(ForeignKey("cargos.id"), unique=True)
+    amount: Mapped[Decimal] = mapped_column(Numeric(14, 0))
+    status: Mapped[str] = mapped_column(
+        String(20), default="unpaid", server_default="unpaid"
+    )
+    issued_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+    paid_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+
+
+class BillOfLading(Base):
+    """Digital bill of lading, one per booking (ADR 016).
+
+    The table is created in phase 5; the shipper tracking UI lands in phase 8.
+    """
+
+    __tablename__ = "bills_of_lading"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('issued', 'loaded', 'in_transit', 'delivered', 'cancelled')",
+            name="ck_bol_status",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booking_id: Mapped[int] = mapped_column(
+        ForeignKey("bookings.id", ondelete="CASCADE"), unique=True
+    )
+    bol_number: Mapped[str] = mapped_column(String(50), unique=True)
+    status: Mapped[str] = mapped_column(
+        String(20), default="issued", server_default="issued"
+    )
+    issued_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+    loaded_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    delivered_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+
+
 class Complaint(Base):
     """Support ticket / complaint (ADR 010 read model, ADR 015 write flow)."""
 

@@ -1,6 +1,6 @@
 # طراحی جامع پایگاه داده — سامانه باربر هوشمند (Smart Freight)
 
-> **وضعیت پیاده‌سازی (2026-12-09):** جدول‌های `roles`, `permissions`, `user_roles`, `role_permissions` و `user_sessions` ساخته شدند (ADR 012، مایگریشن `9c1d4f7a2b55`). ماتریس مجوزها در `app/auth/permissions.py` تعریف و در همان مایگریشن seed می‌شود. بقیهٔ ۱۹ جدول این سند هنوز پیاده‌سازی نشده‌اند (فازهای ۳ تا ۹ در `docs/PLAN-professor-checklist.md`).
+> **وضعیت پیاده‌سازی (2026-12-13):** جدول‌های `roles`, `permissions`, `user_roles`, `role_permissions` و `user_sessions` ساخته شدند (ADR 012، مایگریشن `9c1d4f7a2b55`). ماتریس مجوزها در `app/auth/permissions.py` تعریف و در همان مایگریشن seed می‌شود. جدول‌های `driver_profiles`, `carrier_profiles`, `fleet_vehicles` (ADR 013)، `complaint_comments` (ADR 015) و `wallet_transactions`, `invoices`, `bills_of_lading` (ADR 016، مایگریشن `e7a2b9c4d610`) هم ساخته شده‌اند. بقیهٔ جدول‌های این سند در فازهای ۶ تا ۹ پیاده‌سازی می‌شوند (`docs/PLAN-professor-checklist.md`).
 
 این مستند طراحی کامل، یکپارچه و توسعه‌پذیر پایگاه داده سامانه **«باربر هوشمند»** را برای پیاده‌سازی اولیه روی **SQLite** و مهاجرت بدون اصطکاک به **PostgreSQL** تعریف می‌کند. ساختار جداول بر اساس نیازهای تمام نقش‌های سامانه (`راننده`، `صاحب کالا / انبار`، `شرکت باربری`، `مدیر سیستم`)، الزامات هم‌زمانی رزرو بار و نوبت انبار (`AGENTS.md` و `ADR-001` تا `ADR-011`) و مشخصات صفحات (`docs/dashboard-specification.md`) طراحی شده است.
 

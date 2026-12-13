@@ -1,0 +1,58 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}گزارش‌ها — باربر هوشمند{% endblock %}
+
+{% block sidebar %}{% include "admin/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<section data-admin-reports class="space-y-5">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-bold text-[#0a192f] lg:text-2xl">گزارش‌ها</h1>
+      <p class="mt-1 text-sm text-slate-500">خروجی CSV از دادهٔ واقعی سامانه برای اکسل</p>
+    </div>
+    <a href="/admin/finance"
+       class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#0a192f] hover:bg-slate-50">مدیریت مالی</a>
+  </header>
+
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-5" data-report-stats>
+    {% set tiles = [
+      ("transactions", "تراکنش کیف پول"),
+      ("invoices", "فاکتور"),
+      ("cargos", "بار"),
+      ("users", "کاربر"),
+      ("activity", "ردیف لاگ فعالیت")
+    ] %}
+    {% for key, label in tiles %}
+    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p class="text-xs text-slate-500">{{ label }}</p>
+      <p data-report-count="{{ key }}" class="mt-1 text-2xl font-bold tabular-nums text-[#0a192f]">{{ counts[key] }}</p>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-report-downloads>
+    <a href="/admin/reports/transactions.csv"
+       class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-[#fbbf24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a192f]">
+      <p class="font-bold text-[#0a192f]">گردش کیف پول (CSV)</p>
+      <p class="mt-1 text-xs text-slate-500">شناسه، کاربر، نقش، نوع، مبلغ، مرجع، وضعیت و تاریخ</p>
+    </a>
+    <a href="/admin/reports/cargos.csv"
+       class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-[#fbbf24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a192f]">
+      <p class="font-bold text-[#0a192f]">فهرست بارها (CSV)</p>
+      <p class="mt-1 text-xs text-slate-500">عنوان، مبدأ، مقصد، وزن، کرایه، وضعیت و صاحب بار</p>
+    </a>
+    <a href="/admin/reports/activity.csv"
+       class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-[#fbbf24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a192f]">
+      <p class="font-bold text-[#0a192f]">لاگ فعالیت‌ها (CSV)</p>
+      <p class="mt-1 text-xs text-slate-500">زمان، کاربر، عملیات، موجودیت و پیام</p>
+    </a>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm">
+    <p>ارزش کرایهٔ تکمیل‌شده: <span class="font-bold tabular-nums">{{ money.freight }}</span></p>
+    <p class="mt-1">تسویهٔ انجام‌شده: <span class="font-bold tabular-nums">{{ money.settled }}</span> · در انتظار: <span class="font-bold tabular-nums">{{ money.pending }}</span></p>
+    <p class="mt-1 text-xs text-slate-500">فایل‌ها با BOM ساخته می‌شوند تا اکسل حروف فارسی را درست نشان دهد.</p>
+  </div>
+</section>
+{% endblock %}

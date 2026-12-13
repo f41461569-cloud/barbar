@@ -336,6 +336,83 @@ def make_system_log(
         db.close()
 
 
+def make_wallet_transaction(
+    user: User | None = None,
+    *,
+    tx_type: str = "credit",
+    amount: int = 100_000,
+    status: str = "completed",
+    reference: str | None = None,
+    description: str = "تست تراکنش",
+    booking_id: int | None = None,
+    created_at: datetime | None = None,
+) -> "WalletTransaction":
+    """Insert one wallet-ledger row (ADR 016)."""
+
+    from app.models import WalletTransaction
+
+    user = user or make_user("driver")
+    values: dict = {
+        "user_id": user.id,
+        "tx_type": tx_type,
+        "amount": amount,
+        "status": status,
+        "description": description,
+        "reference": reference or f"REF-{uuid.uuid4().hex[:10]}",
+    }
+    if booking_id is not None:
+        values["booking_id"] = booking_id
+    if created_at is not None:
+        values["created_at"] = created_at
+
+    db = SessionLocal()
+    try:
+        row = WalletTransaction(**values)
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+        db.expunge(row)
+        return row
+    finally:
+        db.close()
+
+
+def make_invoice(
+    shipper: User | None = None,
+    cargo: Cargo | None = None,
+    *,
+    amount: int = 2_500_000,
+    status: str = "unpaid",
+    issued_at: datetime | None = None,
+) -> "Invoice":
+    """Insert one invoice row for a shipper's cargo (ADR 016)."""
+
+    from app.models import Invoice
+
+    shipper = shipper or make_user("shipper")
+    cargo = cargo or make_cargo(shipper)
+    values: dict = {
+        "invoice_number": f"INV-{uuid.uuid4().hex[:10].upper()}",
+        "shipper_id": shipper.id,
+        "cargo_id": cargo.id,
+        "amount": amount,
+        "status": status,
+    }
+    if issued_at is not None:
+        values["issued_at"] = issued_at
+
+    db = SessionLocal()
+    try:
+        row = Invoice(**values)
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+        db.expunge(row)
+        return row
+    finally:
+        db.close()
+
+
 def make_document(
     driver: User,
     doc_type: str = "license",

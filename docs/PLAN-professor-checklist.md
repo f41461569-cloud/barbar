@@ -82,16 +82,21 @@
 
 ---
 
-## فاز ۵ — مالی، فاکتورها و گزارش‌ها
+## فاز ۵ — مالی، فاکتورها و گزارش‌ها — ✅ انجام شد
 
-**تست‌ها:** `tests/test_admin_finance.py`
+**SPEC/PLAN اختصاصی:** `docs/SPEC-finance-reports.md`، `docs/PLAN-finance-reports.md` · **ADR:** `016`
+**تست‌ها:** `tests/test_admin_finance.py` (۱۷ passed)
 - KPI مالی از `wallet_transactions` و `cargos.price` رزروهای completed
 - فیلتر نوع/وضعیت/بازه تاریخ + جست‌وجو
 - `POST /admin/finance/payouts/{id}/settle` (قفل دکمه، `409` تسویهٔ تکراری)
 - `GET /admin/reports/*.csv` با هدر درست و تعداد سطر برابر DB
 - `422` بازهٔ معکوس
 
-**پیاده‌سازی:** `wallet_transactions`, `invoices`, `bills_of_lading` + صفحات `admin/finance.html`, `admin/reports.html`.
+**پیاده‌سازی:** جدول‌های `wallet_transactions`, `invoices`, `bills_of_lading` (مایگریشن `e7a2b9c4d610`)،
+`app/services/finance_service.py`، `app/pages/admin_finance.py`، `app/pages/admin_reports.py`، قالب‌های
+`admin/finance.html` و `admin/reports.html`. مسیرها: `GET /admin/finance`،
+`POST /admin/finance/payouts/{id}/settle`، `GET /admin/reports` و سه CSV
+(`transactions.csv`، `cargos.csv`، `activity.csv`). سایدبار و میانبر «گزارش‌ها» واقعی شدند.
 
 ---
 
@@ -156,6 +161,11 @@
 | فاز ۳ — تست‌ها | `tests/test_admin_drivers.py` + `tests/test_admin_companies.py` → **28 passed** |
 | فاز ۳ — مایگریشن | `b7e2c8a41d90`؛ backfill: ۱۶ پروفایل راننده، ۸۹ پروفایل شرکت، ۰ خودرو |
 | فاز ۳ — فایل‌های جدید | `app/services/fleet_service.py`, `app/services/driver_admin_service.py`, `app/services/company_admin_service.py`, `app/pages/admin_drivers.py`, `app/pages/admin_companies.py`, `templates/admin/drivers.html`, `templates/admin/companies.html`, `templates/admin/company_detail.html`, `docs/adr/013-driver-carrier-profiles-and-fleet.md` |
+| فاز ۵ — تست‌ها | `tests/test_admin_finance.py` → **۱۷ passed** |
+| فاز ۵ — سوئیت کامل | **۳۹۱ passed / ۱۴۲ skipped / ۰ failed** |
+| فاز ۵ — مایگریشن | `e7a2b9c4d610`؛ `upgrade → check → downgrade -1 → upgrade → check` پاک |
+| فاز ۵ — فایل‌های جدید | `app/services/finance_service.py`, `app/pages/admin_finance.py`, `app/pages/admin_reports.py`, `templates/admin/finance.html`, `templates/admin/reports.html`, `docs/adr/016-finance-ledger-invoices-and-bills-of-lading.md` |
+| فاز ۵ — بررسی زنده | `/admin/finance` = 200 با ۹ تراکنش و ۶ ماه نمودار؛ بازهٔ معکوس ۴۲۲؛ تسویه ۳۰۳، تسویهٔ دوباره ۴۰۹، مرجع کوتاه ۴۲۲، شناسهٔ ناموجود ۴۰۴؛ CSV با BOM و `text/csv`؛ راننده ۴۰۳ |
 
 ## معیارهای کیفیت در هر فاز
 

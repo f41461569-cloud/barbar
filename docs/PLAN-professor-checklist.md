@@ -165,12 +165,30 @@
 
 ---
 
-## فاز ۹ — تنظیمات سیستم و لاگ فعالیت
+## فاز ۹ — تنظیمات سیستم و لاگ فعالیت — ✅ انجام شد
 
-**تست‌ها:** `tests/test_admin_settings_activity.py`
-- `GET/POST /admin/settings` با کلیدهای مجاز و `422` عدد نامعتبر؛ مخفی بودن مقادیر محیطی
-- `GET /admin/activity` با فیلتر action/entity_type/actor/بازه + صفحه‌بندی (`limit ≤ 100`)
-- نوشتن `system_logs` از همهٔ فازهای قبلی بررسی می‌شود
+**SPEC/PLAN اختصاصی:** `docs/SPEC-admin-settings-activity.md` · **ADR:** `017`
+**تست‌ها:** `tests/test_admin_settings_activity.py` (۲۲ مورد)
+- `/admin/settings`: جدول جدید `system_settings` (مایگریشن `f18b3d6c2a71`) با چهار کلید مجاز
+  `min_withdraw_toman`, `max_doc_bytes`, `max_cargo_weight_kg`, `admin_registration_enabled`؛
+  درج مقادیر پیش‌فرض در نبود ردیف، بازهٔ عددی هر کلید، `422` برای عدد/بولین نامعتبر با حفظ مقدار قبلی،
+  نادیده گرفتن کلید ناشناس، `303` با پیام فارسی، و نوشتن `settings.updated` در `system_logs`
+  فقط هنگام تغییر واقعی مقدار
+- مقادیر محیطی (`SECRET_KEY`, `ADMIN_CODE`) نه در جدول‌اند نه در صفحه؛ فقط هدف کاربردشان نمایش داده می‌شود
+- `/admin/activity`: جدول فقط‌خواندنی `system_logs` با برچسب فارسی عملیات و موجودیت (کد ناشناس escape‌شده)،
+  فیلتر `action`/`entity_type`/`actor_id`/بازهٔ تاریخ، صفحه‌بندی با `limit ≤ 100` (`limit=101` → `422`)،
+  بازهٔ معکوس `422`، کاشی‌های «کل رویدادها» و «۲۴ ساعت اخیر» از `COUNT` مستقیم، و حالت خالی
+- لینک‌های سایدبار «تنظیمات سیستم» و «لاگ فعالیت‌ها» و لینک «همه فعالیت‌ها» در کارت داشبورد ادمین واقعی شدند
+- انحراف ثبت‌شده: مقادیر ذخیره‌شده روی اعتبارسنجی موجود (وزن بار، حجم مدرک، حداقل تسویه) اعمال نشد
+
+**شواهد:** `pytest tests/test_admin_settings_activity.py tests/test_admin_dashboard.py` → **۶۰ passed**
+**فایل‌های جدید:** `app/services/settings_service.py`، `app/services/activity_service.py`،
+`app/pages/admin_settings.py`، `app/pages/admin_activity.py`، `templates/admin/settings.html`،
+`templates/admin/activity.html`، `alembic/versions/f18b3d6c2a71_admin_settings.py`،
+`tests/test_admin_settings_activity.py`، `docs/SPEC-admin-settings-activity.md`، `docs/adr/017-system-settings.md`
+**فایل‌های تغییر‌یافته:** `app/models.py` (`SystemSetting`)، `app/services/errors.py` (`InvalidSettingValue`)،
+`app/pages/__init__.py` (`settings_saved`)، `app/main.py` (دو روتر)، `templates/admin/_sidebar.html`،
+`templates/admin/_activities.html`، `tests/test_admin_dashboard.py`
 
 ---
 

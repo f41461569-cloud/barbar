@@ -326,6 +326,10 @@
 
 ### A.8. تنظیمات سیستم (`System Settings`) — `GET /admin/settings`
 
+> **وضعیت (2026-12-14): Implemented** — `GET/POST /admin/settings` با مجوز `settings:manage`، جدول `system_settings`
+> (مایگریشن `f18b3d6c2a71`، ADR 017)، چهار کلید مجاز، `422` برای عدد نامعتبر و ثبت `settings.updated`.
+> مقادیر محیطی فقط با هدف کاربردشان نمایش داده می‌شوند. جزئیات: `docs/SPEC-admin-settings-activity.md`.
+
 **۱. عنوان و هدف صفحه**
 - **عنوان**: تنظیمات و پیکربندی سامانه
 - **هدف**: مشاهده وضعیت پیکربندی‌های اجرایی و به‌روزرسانی پارامترهای عملیاتی سامانه در جدول `system_settings`.
@@ -361,6 +365,10 @@
 ---
 
 ### A.9. لاگ فعالیت‌ها (`Activity Logs`) — `GET /admin/activity`
+
+> **وضعیت (2026-12-14): Implemented** — `GET /admin/activity` با مجوز `audit:read`، فیلتر `action`/`entity_type`/`actor_id`/بازه،
+> صفحه‌بندی با `limit ≤ 100`، دو کاشی «کل رویدادها» و «۲۴ ساعت اخیر»، و حالت خالی. جدول فقط‌خواندنی است.
+> جزئیات: `docs/SPEC-admin-settings-activity.md`.
 
 **۱. عنوان و هدف صفحه**
 - **عنوان**: گزارش کامل فعالیت‌ها و ممیزی سیستم

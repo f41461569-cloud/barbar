@@ -345,14 +345,11 @@ def test_admin_sidebar_nav_items_and_active_state():
         assert f'href="{route}"' in item, key
         assert "data-future-route" not in item, key
 
-    placeholders = {
-        "settings": "/admin/settings",
-        "activity_log": "/admin/activity",
-    }
-    for key, route in placeholders.items():
+    # Phase 9: settings and the activity log are real pages now.
+    for key, route in (("settings", "/admin/settings"), ("activity_log", "/admin/activity")):
         item = _nav_item(body, key)
-        assert 'href="#"' in item, key
-        assert f'data-future-route="{route}"' in item, key
+        assert f'href="{route}"' in item, key
+        assert "data-future-route" not in item, key
 
     dashboard = _nav_item(body, "dashboard")
     assert 'aria-current="page"' in dashboard
@@ -1057,7 +1054,8 @@ def test_activity_feed_relative_time_and_empty_state(monkeypatch):
     assert "data-activities-empty" in body
     assert "فعالیتی ثبت نشده است." in body
     assert "data-activity-row=" not in body
-    assert 'data-future-route="/admin/activity"' in body
+    assert 'href="/admin/activity"' in body
+    assert 'data-future-route="/admin/activity"' not in body
 
 
 # --------------------------------------------------------------------------- #

@@ -319,6 +319,36 @@ class SystemLog(Base):
     )
 
 
+class SystemSetting(Base):
+    """Editable global setting for ``/admin/settings`` (ADR 017).
+
+    ``key`` is the primary key; the service validates and normalizes each value
+    before it is stored here. Environment secrets (``SECRET_KEY``,
+    ``ADMIN_CODE``) are deliberately not part of this table.
+    """
+
+    __tablename__ = "system_settings"
+    __table_args__ = (
+        CheckConstraint(
+            "value_type IN ('string', 'integer', 'boolean', 'json')",
+            name="ck_system_setting_type",
+        ),
+    )
+
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[str] = mapped_column(String(300), nullable=False)
+    value_type: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="string", server_default="string"
+    )
+    description: Mapped[str] = mapped_column(String(300), nullable=True)
+    updated_by_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+
+
 class Role(Base):
     """Assignable role (ADR 012). ``users.role`` stays the primary role."""
 

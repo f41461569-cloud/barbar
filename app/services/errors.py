@@ -253,6 +253,12 @@ class InvalidShipperProfile(DomainError):
     message = "اطلاعات پروفایل صاحب بار معتبر نیست."
 
 
+class InvalidSettingValue(DomainError):
+    status_code = 422
+    code = "invalid_setting_value"
+    message = "مقدار تنظیمات معتبر نیست."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

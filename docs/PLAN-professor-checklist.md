@@ -130,12 +130,38 @@
 
 ---
 
-## فاز ۸ — تکمیل پنل صاحب بار
+## فاز ۸ — تکمیل پنل صاحب بار — ✅ انجام شد
 
-**تست‌ها:** `tests/test_shipper_pages.py`
-- `/shipper/track`، `/shipper/orders`، `/shipper/payments` (فاکتور)، `/shipper/settings` (پروفایل)
-- ویرایش و لغو بار (`POST /shipper/cargos/{id}/edit|delete`) با محدودیت «رزرو فعال»
-- رانندگان پیشنهادی از دادهٔ واقعی (رانندگان verified با ناوگان سازگار)
+**SPEC/PLAN اختصاصی:** `docs/SPEC-shipper-pages.md`، `docs/PLAN-shipper-pages.md`
+**تست‌ها:** `tests/test_shipper_pages.py` (۳۴ مورد؛ ۳۳ passed + ۱ skip مشترک‌دیتابیس)
+- `/shipper/track`: خط زمانی پنج‌مرحله‌ای از `bookings` + `bills_of_lading` + `warehouses`،
+  شمارهٔ بارنامه، درصد پیشرفت، جست‌وجو؛ فقط بارهای خود صاحب بار
+- `/shipper/orders`: فیلتر پنج‌حالته (`all/waiting/in_transit/delivered/cancelled`)، جست‌وجو، طبقه‌بندی
+  و صفحه‌بندی؛ علامت `data-order-locked` برای بار دارای رزرو فعال
+- `/shipper/payments`: موجودی کیف پول، فاکتورهای `invoices`، گردش `wallet_transactions`، خلاصهٔ
+  پرداخت‌نشده/پرداخت‌شده و حالت خالی؛ فقط دادهٔ خود کاربر
+- `/shipper/settings`: نمایش تلفن/کد ملی و ویرایش نام + ترجیح نوع بار با `303`، پیام فارسی،
+  `system_logs` (`shipper.profile_updated`) و `422` برای ورودی نامعتبر
+- ویرایش بار (`GET/POST /shipper/cargos/{id}/edit`): مالکیت `403`/`404`، رزرو فعال `409`،
+  اعتبارسنجی `CargoCreate` با `422` و حفظ مقادیر، لاگ `cargo.updated`
+- لغو بار (`POST /shipper/cargos/{id}/delete`): `status = cancelled` با `UPDATE` شرطی و
+  `NOT EXISTS(رزرو فعال)`؛ تکرار `409` (`cargo_already_cancelled`)، لاگ `cargo.cancelled`
+- رانندگان پیشنهادی: فقط رانندگان فعال با هر دو مدرک `approved`، شمارش سفر تکمیل‌شده از DB،
+  فیلتر نوع خودرو؛ تلفن و کد ملی نمایش داده نمی‌شود
+- `403` برای راننده/شرکت/مدیر و `303` برای مهمان (همهٔ مسیرها)
+- سایدبار: پنج آیتم `track`/`drivers`/`orders`/`payments`/`settings` و لینک «مشاهده پرداخت‌ها»
+  در کارت درآمد واقعی شدند؛ `active_key` برای حالت فعال منو
+- بدون مایگریشن و بدون تغییر schema؛ فقط جدول‌های موجود
+
+**شواهد:** `pytest tests/test_shipper_pages.py tests/test_shipper_dashboard.py` →
+**۵۴ passed / ۱ skipped** · سوئیت کامل: **۴۷۲ passed / ۱۴۳ skipped / ۰ failed** (لاگ `/tmp/suite_shipper.log`)
+· بررسی زنده: هر پنج مسیر برای صاحب بار `200`، مهمان `303`، راننده `403`؛ هر پنج صفحه در مرورگر بازبینی شد
+**فایل‌های جدید:** `app/services/shipper_pages_service.py`، `app/pages/shipper_pages.py`،
+`templates/shipper/{track,orders,payments,settings,suggested_drivers,cargo_edit,_app_header}.html`،
+`tests/test_shipper_pages.py`، `docs/SPEC-shipper-pages.md`، `docs/PLAN-shipper-pages.md`
+**فایل‌های تغییر‌یافته:** `app/main.py`، `app/services/errors.py` (۳ خطای دامنه)،
+`app/pages/__init__.py` (۳ پیام flash)، `templates/shipper/_sidebar.html`،
+`templates/shipper/_income_support.html`، `tests/test_shipper_dashboard.py`
 
 ---
 

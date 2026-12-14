@@ -1,0 +1,101 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}سوابق سفارش‌ها — باربر هوشمند{% endblock %}
+
+{% block sidebar %}{% include "shipper/_sidebar.html" %}{% endblock %}
+
+{% block app_header %}{% include "shipper/_app_header.html" %}{% endblock %}
+
+{% block content %}
+<section data-shipper-orders class="space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-bold text-[#0a192f]">سوابق سفارش‌ها</h2>
+    <a href="/shipper/cargos/new"
+       class="inline-flex min-h-11 items-center rounded-xl bg-[#fbbf24] px-4 text-sm font-bold text-[#0a192f] hover:bg-amber-300">ثبت بار جدید</a>
+  </header>
+
+  {% if flash %}
+  <div role="status" data-flash
+       class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">{{ flash }}</div>
+  {% endif %}
+  {% if error %}
+  <div role="alert" data-error
+       class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-800">{{ error }}</div>
+  {% endif %}
+
+  <form method="get" action="/shipper/orders" data-orders-filters
+        class="grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+    <input type="search" name="q" value="{{ q }}" maxlength="100"
+           placeholder="عنوان، مبدأ یا مقصد" aria-label="جست‌وجوی بار"
+           class="h-11 min-w-0 rounded-xl border border-slate-300 px-3 text-sm">
+    <select name="status" aria-label="فیلتر وضعیت"
+            class="h-11 rounded-xl border border-slate-300 px-3 text-sm">
+      {% for key, label in status_options %}
+      <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit"
+            class="h-11 rounded-xl bg-[#0a192f] px-4 text-sm font-bold text-white hover:bg-[#112240] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24]">اعمال</button>
+  </form>
+
+  {% if rows %}
+  <div class="space-y-3">
+    {% for row in rows %}
+    <article data-order-row="{{ row.id }}" data-order-bucket="{{ row.bucket }}"
+             class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-bold text-[#0a192f]">{{ row.title }}</h3>
+          <p class="mt-1 text-xs text-slate-500">{{ row.origin }} ← {{ row.destination }}</p>
+        </div>
+        <span data-order-status="{{ row.bucket }}"
+              class="rounded-lg px-2 py-1 text-xs font-bold {% if row.bucket == 'delivered' %}bg-emerald-50 text-emerald-700{% elif row.bucket == 'cancelled' %}bg-red-50 text-red-700{% elif row.bucket == 'in_transit' %}bg-amber-50 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}">{{ row.bucket_label }}</span>
+      </div>
+      <dl class="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600 sm:grid-cols-4">
+        <div><dt class="text-slate-400">کرایه</dt><dd class="font-bold tabular-nums text-[#0a192f]">{{ row.price }}</dd></div>
+        <div><dt class="text-slate-400">وزن</dt><dd class="tabular-nums">{{ row.weight }} کیلوگرم</dd></div>
+        <div><dt class="text-slate-400">تاریخ ثبت</dt><dd class="tabular-nums">{{ row.date }}</dd></div>
+      </dl>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        {% if row.editable %}
+        <a href="/shipper/cargos/{{ row.id }}/edit" data-order-edit
+           class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 text-xs font-bold text-[#0a192f] hover:bg-slate-50">ویرایش بار</a>
+        <form method="post" action="/shipper/cargos/{{ row.id }}/delete">
+          <button type="submit" data-order-cancel data-guard
+                  class="min-h-11 rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100">لغو بار</button>
+        </form>
+        {% elif row.locked %}
+        <span data-order-locked="1"
+              class="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">رزرو یا سابقهٔ سفر دارد؛ ویرایش و لغو ممکن نیست</span>
+        {% else %}
+        <span class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-500">بار لغوشده</span>
+        {% endif %}
+        <a href="/shipper/track?q={{ row.title }}" class="text-xs font-bold text-slate-600 hover:underline">پیگیری</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+    <p>صفحهٔ {{ page_fa }} از {{ pages_fa }} — مجموع {{ total_fa }} بار</p>
+    <div class="flex items-center gap-2">
+      {% if page > 1 %}
+      <a href="/shipper/orders?status={{ status }}&q={{ q }}&page={{ page - 1 }}&page_size={{ page_size }}"
+         class="rounded-xl border border-slate-200 bg-white px-3 py-2 font-bold hover:bg-slate-50">قبلی</a>
+      {% endif %}
+      {% if page < pages %}
+      <a href="/shipper/orders?status={{ status }}&q={{ q }}&page={{ page + 1 }}&page_size={{ page_size }}"
+         class="rounded-xl border border-slate-200 bg-white px-3 py-2 font-bold hover:bg-slate-50">بعدی</a>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div data-orders-empty="1"
+       class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
+    <p class="font-bold text-slate-700">هنوز باری با این مشخصات ثبت نکرده‌اید.</p>
+    <a href="/shipper/cargos/new"
+       class="mt-3 inline-block rounded-xl bg-[#fbbf24] px-4 py-2 text-sm font-bold text-[#0a192f]">ثبت بار جدید</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

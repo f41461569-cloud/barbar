@@ -126,7 +126,8 @@ def test_sidebar_nav_items_and_active_state():
     for key, href in (("home", "/dashboard"), ("new", "/shipper/cargos/new"), ("list", "/shipper/cargos")):
         assert f'href="{href}"' in _nav_item(body, key), key
 
-    for key, route in (
+    # Phase 8: these five routes are real pages now.
+    for key, href in (
         ("track", "/shipper/track"),
         ("drivers", "/shipper/suggested-drivers"),
         ("orders", "/shipper/orders"),
@@ -134,8 +135,8 @@ def test_sidebar_nav_items_and_active_state():
         ("settings", "/shipper/settings"),
     ):
         item = _nav_item(body, key)
-        assert 'href="#"' in item, key
-        assert f'data-future-route="{route}"' in item, key
+        assert f'href="{href}"' in item, key
+        assert "data-future-route" not in item, key
 
     # Phase 4: support is a real page now.
     support_item = _nav_item(body, "support")
@@ -406,7 +407,9 @@ def test_income_card_has_no_fabricated_growth():
     # No growth number: there is no payment history to compute one from.
     assert "%" not in income
     assert "رشد درآمد" in income
-    assert 'data-future-route="/shipper/payments"' in income
+    # Phase 8: the payments page exists, so the link is real.
+    assert 'href="/shipper/payments"' in income
+    assert "data-future-route" not in income
 
 
 def test_support_card_and_cta():
@@ -475,15 +478,9 @@ def test_driver_carrier_admin_anonymous_unchanged():
 def test_shipper_dashboard_marks_placeholders():
     body = _dashboard(make_user("shipper"))
 
-    # `/support` became a real page in phase 4, so it is not a placeholder.
-    placeholders = [
-        "/shipper/track",
-        "/shipper/suggested-drivers",
-        "/shipper/orders",
-        "/shipper/payments",
-        "/shipper/settings",
-        "/notifications",
-    ]
+    # Phase 4 and phase 8 made the shipper routes real; only notifications
+    # (out of scope) is still a placeholder.
+    placeholders = ["/notifications"]
     for route in placeholders:
         assert f'data-future-route="{route}"' in body, route
 

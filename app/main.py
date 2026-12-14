@@ -36,6 +36,7 @@ from app.pages.driver_pages import router as driver_pages_router
 from app.pages.shipper import router as shipper_page_router
 from app.pages.support import router as support_page_router
 from app.pages.shipper_dashboard import render_shipper_dashboard
+from app.pages.shipper_pages import router as shipper_pages_router
 from app.services.errors import DomainError
 
 app = FastAPI(title="Smart Freight API")
@@ -65,6 +66,7 @@ app.include_router(support_page_router)
 app.include_router(shipper_page_router)
 app.include_router(cargo_page_router)
 app.include_router(driver_pages_router)
+app.include_router(shipper_pages_router)
 
 
 @app.exception_handler(DomainError)

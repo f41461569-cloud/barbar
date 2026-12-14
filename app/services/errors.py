@@ -235,6 +235,24 @@ class DuplicateLicense(DomainError):
     message = "این شماره گواهینامه قبلاً ثبت شده است."
 
 
+class CargoLocked(DomainError):
+    status_code = 409
+    code = "cargo_locked"
+    message = "این بار رزرو فعال یا سابقهٔ سفر دارد و قابل ویرایش یا لغو نیست."
+
+
+class CargoAlreadyCancelled(DomainError):
+    status_code = 409
+    code = "cargo_already_cancelled"
+    message = "این بار قبلاً لغو شده است."
+
+
+class InvalidShipperProfile(DomainError):
+    status_code = 422
+    code = "invalid_shipper_profile"
+    message = "اطلاعات پروفایل صاحب بار معتبر نیست."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

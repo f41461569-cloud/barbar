@@ -1,0 +1,56 @@
+{% extends "layouts/app_shell_sidebar.html" %}
+
+{% block title %}رانندگان پیشنهادی — باربر هوشمند{% endblock %}
+
+{% block sidebar %}{% include "shipper/_sidebar.html" %}{% endblock %}
+
+{% block app_header %}{% include "shipper/_app_header.html" %}{% endblock %}
+
+{% block content %}
+<section data-suggested-drivers class="space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-lg font-bold text-[#0a192f]">رانندگان پیشنهادی</h2>
+    <a href="/shipper/cargos/new"
+       class="text-sm font-bold text-[#0a192f] hover:underline">ثبت بار جدید</a>
+  </header>
+  <p class="text-xs text-slate-500">فقط رانندگانی که مدارکشان تأیید شده است. شمارهٔ تماس و کد ملی نمایش داده نمی‌شود.</p>
+
+  <form method="get" action="/shipper/suggested-drivers" data-drivers-filter
+        class="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+    <select name="truck_type" aria-label="نوع خودرو"
+            class="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 px-3 text-sm">
+      <option value="" {% if not truck_type %}selected{% endif %}>همهٔ خودروها</option>
+      {% for code, label in truck_options %}
+      <option value="{{ code }}" {% if truck_type == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit"
+            class="h-11 rounded-xl bg-[#0a192f] px-4 text-sm font-bold text-white hover:bg-[#112240] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fbbf24]">فیلتر</button>
+  </form>
+
+  {% if rows %}
+  <div class="grid gap-3 sm:grid-cols-2">
+    {% for row in rows %}
+    <article data-driver-card="{{ row.id }}"
+             class="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <span aria-hidden="true"
+            class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#fbbf24]/15 text-sm font-bold text-[#0a192f]">{{ row.initials }}</span>
+      <div class="min-w-0">
+        <h3 class="font-bold text-[#0a192f]">{{ row.name }}</h3>
+        <p class="mt-1 text-xs text-slate-500">نوع خودرو: <span class="font-bold">{{ row.truck_label }}</span></p>
+        <p class="mt-1 text-xs text-slate-500">سفرهای تکمیل‌شده:
+          <span data-driver-trips="{{ row.trips }}" class="font-bold tabular-nums">{{ row.trips }}</span>
+        </p>
+        <span class="mt-2 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">مدارک تأییدشده</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div data-drivers-empty="1"
+       class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
+    <p class="font-bold text-slate-700">در حال حاضر راننده هم‌خوان با این فیلتر یافت نشد.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

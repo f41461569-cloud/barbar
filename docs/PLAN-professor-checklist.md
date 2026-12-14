@@ -111,10 +111,22 @@
 
 ---
 
-## فاز ۷ — تکمیل پنل راننده
+## فاز ۷ — تکمیل پنل راننده — ✅ انجام شد
 
-**تست‌ها:** `tests/test_driver_pages.py`
-- `/driver/trips` (فیلتر وضعیت، صفحه‌بندی)، `/driver/wallet` (تراکنش‌ها)، `/driver/profile` (ویرایش مشخصات + `driver_profiles`/`driver_preferences`)، `/driver/reports`
+**SPEC/PLAN اختصاصی:** `docs/SPEC-driver-pages.md`، `docs/PLAN-driver-pages.md`
+**تست‌ها:** `tests/test_driver_pages.py` (۲۳ passed)
+- `/driver/trips`: تب فعال/تکمیل‌شده، شمارش، صفحه‌بندی؛ `POST /driver/trips/{id}/complete`
+  (تغییر `confirmed → completed`، واریز کرایه، تراکنش `TRP-*`، `system_logs`؛ دوباره‌کلیک → ۴۰۹)
+- `/driver/wallet`: موجودی، جمع درآمد/تسویه، گردش حساب؛ `POST /driver/wallet/withdraw`
+  (کسر فوری موجودی با شرط کافی بودن، ردیف `pending` با `WD-*`؛ ورودی نامعتبر → ۴۲۲)
+- `/driver/profile`: نمایش کد ملی و ویرایش نام/ناوگان/پلاک/گواهینامه روی `users` + `driver_profiles`
+  (گواهینامهٔ تکراری → ۴۰۹، اعتبارسنجی → ۴۲۲)
+- `/driver/reports`: درآمد، تعداد سفر، تناژ، میانگین کرایه، ۶ ماه شمسی، ۵ مسیر پرتردد
+- ناوبری پایین و کاشی‌های «تاریخچه سفرها»/«تسویه حساب و درآمد» واقعی شدند؛ «تنظیمات» هنوز placeholder
+- `403` برای نقش دیگر و `303` برای کاربر ناشناس (بررسی زندهٔ هر چهار مسیر)
+
+**انحراف ثبت‌شده:** جدول `driver_preferences` ساخته نشد؛ ویرایش پروفایل فقط `users` و `driver_profiles`
+را همگام می‌کند. دلیل: هیچ فیلدی در این فاز به تنظیمات ترجیحی نیاز نداشت و مایگریشن جدید لازم نبود.
 
 ---
 

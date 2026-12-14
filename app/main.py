@@ -32,6 +32,7 @@ from app.pages.carrier import router as carrier_page_router
 from app.pages.cargos import router as cargo_page_router
 from app.pages.dashboard import render_driver_dashboard
 from app.pages.documents import router as document_page_router
+from app.pages.driver_pages import router as driver_pages_router
 from app.pages.shipper import router as shipper_page_router
 from app.pages.support import router as support_page_router
 from app.pages.shipper_dashboard import render_shipper_dashboard
@@ -63,6 +64,7 @@ app.include_router(carrier_page_router)
 app.include_router(support_page_router)
 app.include_router(shipper_page_router)
 app.include_router(cargo_page_router)
+app.include_router(driver_pages_router)
 
 
 @app.exception_handler(DomainError)

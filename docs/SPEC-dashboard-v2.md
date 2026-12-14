@@ -158,8 +158,8 @@ driver screens share `templates/driver/_bottom_nav.html`:
 |---|---|---|---|
 | 1 | خانه | `/dashboard` | yes, `aria-current="page"` on the dashboard |
 | 2 | بارهای موجود | `/cargos` | yes |
-| 3 | سفرهای من | `/cargos?tab=trips` | yes — the trips tab of the cargo list |
-| 4 | گزارش‌ها | `#` + `data-future-route="/driver/reports"` | no |
+| 3 | سفرهای من | `/driver/trips` | yes — real trips page (`SPEC-driver-pages`, phase 7) |
+| 4 | گزارش‌ها | `/driver/reports` | yes — real reports page (`SPEC-driver-pages`, phase 7) |
 | 5 | تنظیمات | `#` + `data-future-route="/driver/settings"` | no |
 
 The former 5th item «پروفایل» (`/driver/profile`) is no longer in the nav; the quick-services grid still
@@ -174,8 +174,8 @@ announce their visible text; they never fake a success state.
 |---|---|---|
 | تنظیمات | `#` + `data-future-route="/driver/settings"` | no |
 | پشتیبانی | `#` + `data-future-route="/support"` | no |
-| تاریخچه سفرها | `#` + `data-future-route="/driver/trips"` | no |
-| تسویه حساب و درآمد | `#` + `data-future-route="/driver/wallet"` | no |
+| تاریخچه سفرها | `/driver/trips` | yes (`SPEC-driver-pages`, phase 7) |
+| تسویه حساب و درآمد | `/driver/wallet` | yes (`SPEC-driver-pages`, phase 7) |
 | مدارک و اطلاعات خودرو | `/driver/documents` | yes (existing driver page) |
 
 ### D10 — Currency formatting

@@ -205,6 +205,36 @@ class InvalidCompanyProfile(DomainError):
     message = "اطلاعات شرکت معتبر نیست."
 
 
+class TripNotFound(DomainError):
+    status_code = 404
+    code = "trip_not_found"
+    message = "سفر مورد نظر یافت نشد."
+
+
+class TripAlreadyCompleted(DomainError):
+    status_code = 409
+    code = "trip_already_completed"
+    message = "این سفر قبلاً تکمیل شده است."
+
+
+class InvalidWithdrawal(DomainError):
+    status_code = 422
+    code = "invalid_withdrawal"
+    message = "درخواست تسویه معتبر نیست."
+
+
+class InvalidDriverProfile(DomainError):
+    status_code = 422
+    code = "invalid_driver_profile"
+    message = "اطلاعات پروفایل معتبر نیست."
+
+
+class DuplicateLicense(DomainError):
+    status_code = 409
+    code = "duplicate_license"
+    message = "این شماره گواهینامه قبلاً ثبت شده است."
+
+
 class InvalidRejectionReason(DomainError):
     status_code = 422
     code = "invalid_rejection_reason"

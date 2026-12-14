@@ -182,12 +182,12 @@ def test_primary_cta_and_quick_services():
     assert 'href="/driver/documents"' in body
     # Phase 4: support is a real page now.
     assert 'href="/support"' in body
-    for route in (
-        "/driver/settings",
-        "/driver/trips",
-        "/driver/wallet",
-    ):
-        assert f'data-future-route="{route}"' in body, route
+    # Phase 7: trips and wallet are real pages; settings is still a placeholder.
+    assert 'href="/driver/trips"' in body
+    assert 'href="/driver/wallet"' in body
+    assert 'data-future-route="/driver/trips"' not in body
+    assert 'data-future-route="/driver/wallet"' not in body
+    assert 'data-future-route="/driver/settings"' in body
 
 
 # --------------------------------------------------------------------------- #
@@ -234,7 +234,7 @@ def test_current_trip_shows_latest_confirmed():
 
     details = re.search(r"<a[^>]*data-trip-details[^>]*>", body)
     assert details is not None
-    assert 'href="/cargos"' in details.group(0)
+    assert 'href="/driver/trips"' in details.group(0)
     assert "مشاهده جزئیات" in body
 
 
@@ -278,10 +278,12 @@ def test_bottom_nav_items_and_active_state():
 
     assert 'href="/cargos"' in _nav_block(body, "cargos")
     assert 'aria-current="page"' not in _nav_block(body, "cargos")
-    assert 'href="/cargos?tab=trips"' in _nav_block(body, "trips")
+    assert 'href="/driver/trips"' in _nav_block(body, "trips")
+    assert "data-future-route" not in _nav_block(body, "trips")
 
-    for key, route in (("reports", "/driver/reports"), ("settings", "/driver/settings")):
-        assert f'data-future-route="{route}"' in _nav_block(body, key), key
+    assert 'href="/driver/reports"' in _nav_block(body, "reports")
+    assert "data-future-route" not in _nav_block(body, "reports")
+    assert 'data-future-route="/driver/settings"' in _nav_block(body, "settings")
 
 
 def test_bottom_nav_uses_the_shared_include_markup():

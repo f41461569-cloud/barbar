@@ -6,6 +6,7 @@ the request's SQLAlchemy session.
 """
 
 from __future__ import annotations
+from app.services.settings_service import get_setting
 
 import secrets
 from collections.abc import Mapping
@@ -342,6 +343,8 @@ def _admin_code_enabled() -> None:
 
 
 def register_admin(db: Session, data: Mapping[str, str]) -> User:
+    if not get_setting(db, "admin_registration_enabled"):
+        raise AdminDisabled("ثبت‌نام مدیر در حال حاضر غیرفعال است.")
     _admin_code_enabled()
     values = validate_admin(data)
     code = values["admin_code"]

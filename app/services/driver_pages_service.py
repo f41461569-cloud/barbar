@@ -6,6 +6,7 @@ withdrawal (balance is decremented only if the balance covers the amount).
 """
 
 from __future__ import annotations
+from app.services.settings_service import get_setting
 
 import math
 import re
@@ -208,8 +209,9 @@ def withdraw(
         value = int(str(amount or "").strip().replace(",", ""))
     except (TypeError, ValueError):
         raise InvalidWithdrawal("مبلغ تسویه باید عدد صحیح باشد.")
-    if value < WITHDRAW_MIN:
-        raise InvalidWithdrawal("حداقل مبلغ تسویه ۱۰۰٬۰۰۰ تومان است.")
+    min_withdraw = get_setting(db, "min_withdraw_toman")
+    if value < min_withdraw:
+        raise InvalidWithdrawal(f"حداقل مبلغ تسویه {min_withdraw:,} تومان است.")
     if not _valid_destination(destination):
         raise InvalidWithdrawal(
             "شماره شبا باید IR و ۲۴ رقم باشد یا شماره کارت ۱۶ رقمی."

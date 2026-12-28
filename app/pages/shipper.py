@@ -1,6 +1,6 @@
 """Shipper pages: own cargos and the create form (SPEC-core §8)."""
-
 from __future__ import annotations
+from app.services.settings_service import get_setting
 
 from typing import Annotated
 
@@ -128,6 +128,22 @@ def shipper_cargo_create_page(
             errors=errors,
             error="اطلاعات واردشده معتبر نیست؛ موارد مشخص‌شده را اصلاح کنید.",
             status_code=422,
+        )
+
+    # بررسی سقف وزن از تنظیمات admin
+    max_weight = get_setting(db, "max_cargo_weight_kg")
+    try:
+        weight_value = float(weight_kg)
+    except (TypeError, ValueError):
+        weight_value = None
+    if weight_value is not None and weight_value > max_weight:
+        return _render_new(
+            request,
+            user,
+            values=values,
+            errors={"weight_kg": f"وزن بار نمی‌تواند بیش از {max_weight:,} کیلوگرم باشد."},
+            error=f"وزن بار نمی‌تواند بیش از {max_weight:,} کیلوگرم باشد.",
+            status_code=400,
         )
 
     create_cargo(db, shipper_id=user.id, data=payload)

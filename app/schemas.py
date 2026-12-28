@@ -72,7 +72,7 @@ class CargoCreate(BaseModel):
     title: CargoTitle
     origin: CargoPlace
     destination: CargoPlace
-    weight_kg: float = Field(ge=1, le=40_000, allow_inf_nan=False)
+    weight_kg: float = Field(ge=1, allow_inf_nan=False)
     price: float = Field(ge=1, le=1_000_000_000_000, allow_inf_nan=False)
     # ADR 014: optional; empty text becomes NULL ("not stated").
     cargo_type: Optional[str] = None

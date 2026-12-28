@@ -1,6 +1,7 @@
 """Driver-document upload, verification state and admin review (ADR 006)."""
 
 from __future__ import annotations
+from app.services.settings_service import get_setting
 
 from datetime import datetime, timezone
 
@@ -16,6 +17,7 @@ from app.services.document_storage import (
     validate_upload,
 )
 from app.services.errors import (
+    FileTooLarge,
     DocumentFileMissing,
     DocumentNotFound,
     DocumentUploadConflict,
@@ -79,6 +81,9 @@ def upload_document(
     if doc_type not in DOC_TYPES:
         raise InvalidDocType()
 
+    max_bytes = get_setting(db, "max_doc_bytes")
+    if len(data) > max_bytes:
+        raise FileTooLarge(f"حجم فایل نمی‌تواند بیش از {max_bytes:,} بایت باشد.")
     content_type, extension = validate_upload(declared_content_type, data)
     stored_path = save_document(driver_id, data, extension)
     clean_name = sanitize_filename(filename)
